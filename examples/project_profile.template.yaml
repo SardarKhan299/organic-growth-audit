@@ -5,11 +5,12 @@ project_name: "Example App"
 slug: "example-app"
 legal_entity: "UNKNOWN"
 
-# Choose one: two_sided_marketplace | b2c_mobile_app | b2b_saas | local_service_ecommerce
+# Choose one: two_sided_marketplace | b2c_mobile_app | b2b_saas | local_service_ecommerce | game | content_community
 business_model: "b2c_mobile_app"
 
-# Choose one: lean_v4 (pre-launch / <1k users) | scale_v3 (>1k users or >30 items/week)
-stage: "lean_v4"
+# Choose one: lean (pre-launch / <1k users or <=30 items/week) | scale (build triggers met)
+# Legacy aliases lean_v4 and scale_v3 are also accepted.
+stage: "lean"
 
 properties:
   website_url: "https://example.com"
@@ -18,16 +19,19 @@ properties:
   repo_path: ""                             # Optional local path for CODEBASE_CONFIRMED checks
 
 markets:
-  # Choose one: worldwide | regional
-  # If "worldwide", audit ALL live Play Store / App Store translations (top 16+ global locales), never focusing on one region like NL!
-  market_scope: "worldwide"
-  primary_country: "US"                     # ISO-2 country code (e.g. US, GB, DE, JP, NL)
-  secondary_countries: ["GB", "DE", "FR", "ES", "JP", "BR"]
-  languages: ["en", "de", "fr", "es", "ja", "pt"]
-  launch_city_or_region: ""                 # Required only for regional / two_sided_marketplace / local_service
+  # Choose one: regional (default — launch market first) | worldwide (only when explicitly requested)
+  market_scope: "regional"
+  primary_country: "US"                     # ISO-2 country code (e.g. US, GB, DE, NL, JP)
+  secondary_countries: []
+  languages: ["en"]
+  launch_city_or_region: ""                 # Required for regional / two_sided_marketplace / local_service
+
+team_timezone: "UTC"                        # IANA timezone for Monday weekly loop (e.g. Asia/Karachi)
+audience_timezones: ["America/New_York"]    # IANA timezones for audience posting windows
 
 north_star_metric: "UNKNOWN"
-current_active_users_band: "UNKNOWN"        # e.g. pre_launch | <100 | 100-1k | 1k-10k | 10k+
+current_active_users_band: "UNKNOWN"        # pre_launch | <100 | 100-1k | 1k-10k | 10k+
 known_competitors: []                       # Optional list of 2-5 direct competitor names/domains
+seed_keywords: []                           # Optional seed keywords for scripts/collect_market.py
 brand_truth_path: "./BRAND_TRUTH.md"
 notes: ""

@@ -1,0 +1,14 @@
+{
+  "evidence_status": "HYPOTHESIS",
+  "notes": "Deterministic keyword buckets for grouping public store review themes. Counts are HYPOTHESIS-grade signals, never statistically representative surveys.",
+  "buckets": {
+    "crash_stability": ["crash", "freeze", "frozen", "bug", "error", "stuck", "won't open", "force close", "black screen"],
+    "login_auth": ["login", "log in", "sign in", "signup", "account", "otp", "verification", "password", "locked out"],
+    "pricing_paywall": ["expensive", "price", "paywall", "subscription", "charge", "charged", "refund", "cancel", "billing", "money"],
+    "ads_intrusiveness": ["ads", "ad ", "advert", "popup", "pop-up", "commercial", "unusable because of ads"],
+    "privacy_safety": ["privacy", "scam", "fake", "spam", "safety", "data", "tracking", "permission", "bank login"],
+    "language_localization": ["language", "dutch", "spanish", "german", "french", "translation", "english only", "translate"],
+    "performance_battery": ["slow", "lag", "battery", "loading", "takes forever", "heavy"],
+    "ux_missing_feature": ["confusing", "ui", "interface", "hard to use", "missing", "doesn't work", "broken", "sync"]
+  }
+}

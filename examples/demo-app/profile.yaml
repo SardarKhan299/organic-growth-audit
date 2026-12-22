@@ -1,28 +1,28 @@
-# Fictional Example Profile — PocketPulse (Safe Worldwide Demo Included in Public Skill)
+# Fictional Demo Profile (ILLUSTRATIVE — Not a Real Product)
 project_name: "PocketPulse"
 slug: "pocketpulse-demo"
-legal_entity: "PocketPulse Labs (Fictional Example)"
-
+legal_entity: "PocketPulse Labs (Fictional Demo)"
 business_model: "b2c_mobile_app"
-stage: "lean_v4"
+stage: "lean"
 
 properties:
   website_url: "https://pocketpulse.example"
-  android_package_id: "com.example.pocketpulse"
-  ios_app_id: "999999999"
+  android_package_id: "com.pocketpulse.app"
+  ios_app_id: "999000111"
   repo_path: ""
 
 markets:
-  market_scope: "worldwide"
+  market_scope: "regional"
   primary_country: "US"
-  secondary_countries: ["GB", "DE", "FR", "ES", "MX", "BR", "IT", "JP", "KR", "ID", "IN", "TR", "SA", "TW"]
-  languages: ["en", "de", "fr", "es", "pt", "it", "ja", "ko", "id", "hi", "tr", "ar", "zh"]
-  launch_city_or_region: ""
+  secondary_countries: ["GB", "CA"]
+  languages: ["en"]
+  launch_city_or_region: "United States"
 
-north_star_metric: "Weekly Active Retained Focus Sessions"
-current_active_users_band: "100-1k"
-known_competitors:
-  - "Forest"
-  - "Focus To-Do"
+team_timezone: "America/New_York"
+audience_timezones: ["America/New_York", "America/Los_Angeles"]
+north_star_metric: "Weekly Active Retained Budgeters (completed >=1 bill check-in per week)"
+current_active_users_band: "<100 (ILLUSTRATIVE)"
+known_competitors: ["YNAB", "Monarch Money", "Copilot Money"]
+seed_keywords: ["bill reminder", "subscription tracker", "weekly budget planner"]
 brand_truth_path: "./BRAND_TRUTH.md"
-notes: "Fictional worked worldwide example illustrating global Play/App Store translation auditing, evidence tagging, and PDF output produced by organic-growth-audit."
+notes: "Fictional ILLUSTRATIVE demo app showing v4.1 §0-§11 report structure without fabricated VERIFIED_* claims."

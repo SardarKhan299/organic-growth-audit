@@ -1,115 +1,105 @@
-# `organic-growth-audit` — Open, LLM-Agnostic Organic Growth Audit Skill
+# `organic-growth-audit` (`v2.0.0`) — Open, LLM-Agnostic Organic Growth & Weekly Execution Skill
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Agent Skills Spec](https://img.shields.io/badge/Spec-Agent%20Skills%20(SKILL.md)-2563eb.svg)](https://agentskills.io)
-[![Python 3 Stdlib](https://img.shields.io/badge/Scripts-Python%203%20Stdlib%20(Zero%20Deps)-0f766e.svg)](#requirements)
-[![Works on Any LLM](https://img.shields.io/badge/LLMs-Antigravity%20%7C%20Claude%20%7C%20Codex%20%7C%20Cursor%20%7C%20Web%20Chat-7c3aed.svg)](#install-in-any-llm)
+[![Python 3.10+ Stdlib](https://img.shields.io/badge/Scripts-Python%203.10%2B%20Stdlib%20(Zero%20Deps)-0f766e.svg)](#requirements-and-cost)
+[![Tests](https://img.shields.io/badge/Tests-unittest%20(Offline%20Fixtures)-7c3aed.svg)](#running-tests)
 
-Give any AI agent a **Website URL**, **Google Play ID**, and/or **Apple App Store ID** — and generate an **evidence-backed, policy-compliant Organic Growth Audit & 90-Day Execution Plan** covering **Technical/On-Page SEO, Dual-Store ASO, GEO/AEO (AI Search Visibility), and Stage-Adaptive Growth Ops**, exported as **both editable Markdown (`MASTER_GROWTH_PLAN.md`) and a human-readable styled PDF report**.
-
----
-
-## Why This Skill Exists (vs Generic "Marketing Prompts")
-
-| Generic AI Marketing Prompt | `organic-growth-audit` |
-|---|---|
-| Guesses tech stack, invents search volumes, misses broken live links | **Deterministic Python 3 stdlib collectors** inspect live HTML, headers, redirects, `robots.txt`, `sitemap.xml`, `assetlinks.json`, Apple iTunes API + public RSS reviews, and Google Play storefronts first (`$0` default cost) |
-| Self-reviews and rubber-stamps hallucinated numbers | **Programmatic ASO/SEO Linter** + **17-Point Independent Gatekeeper** run in a fresh chat or second LLM (`0–10` score, `PASS` / `FAIL`) |
-| Gives copy-paste advice to every business | **Archetype & Stage Router** adapts automatically across `two_sided_marketplace`, `b2c_mobile_app`, `b2b_saas`, and `local_service_ecommerce` (`lean_v4` vs `scale_v3`) |
-| Locked to one AI vendor | **100% LLM-agnostic** (`SKILL.md` + `references/` + `scripts/`): works identically in Antigravity, Claude Code, Codex CLI, Cursor, and Web Chat (ChatGPT / Claude.ai / Gemini) |
+Give an AI coding agent **one link** (a Website URL, Google Play link, or Apple App Store link) and generate a **v4.1-aligned, evidence-backed Organic Growth Audit (`§0–§11` + Appendix A & B)** plus a **Monday Weekly Growth Loop** covering **Technical SEO, Dual-Store ASO, Keyword & Competitor Research, GEO/AEO (AI Search Visibility), and Stage-Adaptive Growth Ops** — exported as both editable Markdown (`MASTER_GROWTH_PLAN.md`) and a verified A4 stakeholder PDF.
 
 ---
 
-## Preview a Real Example Report
+## Honest Environment Capability Matrix
 
-Before running it on your own product, inspect the worked fictional demo in [`examples/demo-app/`](./examples/demo-app/):
-- **Editable Markdown Report:** [`examples/demo-app/SAMPLE_MASTER_GROWTH_PLAN.md`](./examples/demo-app/SAMPLE_MASTER_GROWTH_PLAN.md)
-- **Human-Readable Styled PDF:** [`examples/demo-app/SAMPLE_ORGANIC_GROWTH_REPORT.pdf`](./examples/demo-app/SAMPLE_ORGANIC_GROWTH_REPORT.pdf)
-- **Sample Profile & Linter-Verified ASO JSON:** [`examples/demo-app/profile.yaml`](./examples/demo-app/profile.yaml) · [`examples/sample_aso_draft.json`](./examples/sample_aso_draft.json)
+Different LLM environments have different tool and network capabilities. `organic-growth-audit` adapts explicitly instead of pretending every environment behaves identically:
+
+| Environment | Direct Collectors (`web`/`stores`/`market`) | Headless Chrome Rendering & PDF Export | Weekly Console CSV Ingestion | How It Runs |
+|---|---|---|---|---|
+| **Laptop Coding Agents** (Claude Code, Codex CLI, Cursor, Antigravity) | **Full** (all Python 3.10+ stdlib scripts run natively) | **Full** (when Chrome/Chromium is installed; skips cleanly if absent) | **Full** (`ingest_metrics.py`, `make_board.py`, `benchmark_sheet.py`) | Clone/install skill and run `SKILL.md` Step 0 -> Step 6 directly. |
+| **Sandboxed Cloud Agents** (e.g. Claude web/desktop code sandbox) | **Requires Allowed Domains** OR **Agent Web-Fetch Fallback** | PDF export works if browser binary is present; otherwise deliver `.md` | **Full** (local uploaded CSVs) | Run `scripts/check_network.py` first. If blocked (exit `3`), allow required domains (in Claude: paid individual **Settings > Capabilities**; Team/Enterprise **Organization settings > Capabilities**; Free allows package managers only) OR capture pages via the agent's web-fetch tool and ingest with `scripts/ingest_agent_fetch.py`. |
+| **Plain Web Chats (No Shell / Tools)** (ChatGPT, Claude.ai, Gemini Web UI) | **External** (run collectors locally first) | **External** (run `export_pdf.py` locally) | **External** | Run collectors locally, pack a chat bundle with `scripts/pack_for_chat.py --mode audit` (or `--mode gatekeeper`), and upload/paste into the chat. |
 
 ---
 
-## Install in Any LLM
+## Known Limits & Honesty Guarantees
 
-### Option 1 — 1-Command Local Installer (Antigravity + Claude Code + Codex CLI)
-Clone (or unzip) this folder anywhere on your machine and run:
+- **App Store search order:** `scripts/collect_market.py` queries Apple's public iTunes Search API (rate-limited `>=3s`, cached 24h). **Search API order approximates App Store search; it is not the on-device ranking.**
+- **Keyword popularity / search volume:** Never invented. Without a user-supplied `--popularity-csv` export (Apple Ads / ASO tool), popularity is recorded strictly as `UNKNOWN`.
+- **Private store console fields:** Public Apple product pages expose Subtitle and In-App Purchases, but the **100-character Apple keyword field** and private Store/Search Console funnels remain `NOT_ASSESSED` unless the user exports CSVs (`scripts/ingest_metrics.py`).
+- **Real install growth requires the weekly loop:** A one-time audit finds leakage; sustained growth in store impressions, product page views, installs, and activated users comes from running the **Monday Weekly Growth Loop** (`SKILL.md` Mode 2), testing one variable at a time, and judging experiments on **activated users**.
+- **Failed network checks are never marked verified:** Any collector whose required probes fail exits `3` and writes `evidence_status: "UNKNOWN"`.
 
+---
+
+## Preview the Honest Demo & v2.0 Scorecard
+
+- **Illustrative v4.1 Demo (`examples/demo-app/`):** Every finding is explicitly marked `ILLUSTRATIVE` (zero fake `VERIFIED_*` claims) and follows exact v4.1 `§0–§11` + Appendix A & B numbering:
+  - [`examples/demo-app/SAMPLE_MASTER_GROWTH_PLAN.md`](./examples/demo-app/SAMPLE_MASTER_GROWTH_PLAN.md)
+  - [`examples/demo-app/SAMPLE_ORGANIC_GROWTH_REPORT.pdf`](./examples/demo-app/SAMPLE_ORGANIC_GROWTH_REPORT.pdf)
+- **Evidence-Backed v2.0 Scorecard (`docs/`):**
+  - [`docs/SCORECARD.md`](./docs/SCORECARD.md) · [`docs/ORGANIC_GROWTH_AUDIT_v2_SCORECARD.pdf`](./docs/ORGANIC_GROWTH_AUDIT_v2_SCORECARD.pdf) · [`docs/GAP_ANALYSIS.md`](./docs/GAP_ANALYSIS.md)
+
+---
+
+## Install
+
+### Option 1 — Local Symlink Installer (Antigravity, Claude Code, Codex CLI)
 ```bash
 git clone https://github.com/SardarKhan299/organic-growth-audit.git
 cd organic-growth-audit
 chmod +x install.sh
 ./install.sh
 ```
+*(For project-scoped installation: `./install.sh --project /path/to/your-repo`.)*
 
-This symlinks `organic-growth-audit` into:
-- `~/.gemini/config/skills/organic-growth-audit` (**Antigravity**)
-- `~/.claude/skills/organic-growth-audit` (**Claude Code**)
-- `~/.codex/skills/organic-growth-audit` (**OpenAI Codex CLI**)
-
-*(Prefer project-scoped installation? Run `./install.sh --project /path/to/your-repo`.)*
-
-### Option 2 — Agent Skills CLI / Claude Code Plugin Marketplace
+### Option 2 — Universal Skills CLI / Claude Code Plugin
 ```bash
-# Universal Agent Skills CLI (Antigravity, Claude Code, Cursor, Codex, Windsurf)
 npx skills add SardarKhan299/organic-growth-audit
-
-# Or inside Claude Code:
-/plugin marketplace add SardarKhan299/organic-growth-audit
-/plugin install organic-growth-audit@organic-growth-audit-marketplace
 ```
 
-### Option 3 — Cursor
-Reference `./SKILL.md` from `.cursor/rules/` or install via `npx skills add SardarKhan299/organic-growth-audit`.
-
 ---
 
-## How to Use (Step-by-Step)
+## Quick Start (Full CLI Pipeline)
 
-### A. Inside Antigravity, Claude Code, Codex CLI, or Cursor (1 Prompt)
-Pick the prompt matching your product type and paste your real URLs/IDs:
-
-**1. Worldwide Mobile App + Website (`market_scope: worldwide`)**
-> *"Use `organic-growth-audit` to audit `https://yourapp.com`, Android `com.your.app`, and iOS `123456789` — `market_scope: worldwide` (audit all Play Store & App Store translations), business model `b2c_mobile_app`, stage `lean_v4`. Deliver both `MASTER_GROWTH_PLAN.md` and the styled `.pdf` report."*
-
-**2. Regional / Single-Country App or Marketplace (`market_scope: regional`)**
-> *"Use `organic-growth-audit` to audit `https://yourapp.com`, Android `com.your.app`, and iOS `123456789` for `US,GB` (`en`), `market_scope: regional`, business model `two_sided_marketplace`, stage `lean_v4`."*
-
-**3. Web-Only SaaS / Website (`b2b_saas`)**
-> *"Use `organic-growth-audit` to audit `https://yoursaas.com` (web-only, no mobile apps), `market_scope: worldwide`, business model `b2b_saas`, stage `lean_v4`."*
-
-*(Optional: include `repo_path: /path/to/your/codebase` if you also want `CODEBASE_CONFIRMED` checks on SSR rendering, `Info.plist` / `locales_config.xml`, analytics/privacy SDKs, and `in_app_review` compliance.)*
-
----
-
-### B. Full Manual CLI Pipeline (Any Terminal or CI)
-Keep each audited product in its own folder outside this skill repo (e.g., `growth-projects/<slug>/`):
+Keep each audited product outside this repository (e.g., `growth-projects/<slug>/`):
 
 ```bash
-# 1. Copy the blank project profile template
-mkdir -p ./growth-projects/myapp/evidence
-cp examples/project_profile.template.yaml ./growth-projects/myapp/profile.yaml
+# Step 0: Check required network hosts (5s timeout each; exits 0 or 3)
+python3 scripts/check_network.py --url "https://yourapp.com"
 
-# 2. Collect live web SEO/GEO evidence ($0 default; add --use-monid for Lighthouse/DataForSEO)
+# Step 1: Start from ONE link (App Store, Google Play, or Website) -> profile.draft.yaml
+python3 scripts/resolve_app.py \
+  --url "https://apps.apple.com/us/app/yourapp/id123456789" \
+  --out ./growth-projects/myapp/profile.draft.yaml
+
+# Step 2: Collect live Web, Dual-Store, and Market evidence ($0 default)
 python3 scripts/collect_web.py \
-  --url "https://yourapp.com" \
-  --out ./growth-projects/myapp/evidence/web_evidence.json
+  --url "https://yourapp.com" --android-id "com.your.app" --ios-id "123456789" \
+  --psi --out ./growth-projects/myapp/evidence/web_evidence.json
 
-# 3. Collect live Google Play & Apple App Store evidence
-#    Use --worldwide for global apps (16 major markets), or --countries / --languages for regional apps
 python3 scripts/collect_stores.py \
-  --android-id "com.your.app" \
-  --ios-id "123456789" \
-  --worldwide \
+  --android-id "com.your.app" --ios-id "123456789" \
+  --countries "US" --languages "en" --profile-website "https://yourapp.com" \
+  --web-evidence ./growth-projects/myapp/evidence/web_evidence.json \
   --out ./growth-projects/myapp/evidence/store_evidence.json
 
-# 4. Ask your AI agent (or Web Chat bundle below) to draft MASTER_GROWTH_PLAN.md + aso_draft.json
+python3 scripts/collect_market.py \
+  --profile ./growth-projects/myapp/profile.yaml \
+  --store-evidence ./growth-projects/myapp/evidence/store_evidence.json \
+  --out ./growth-projects/myapp/evidence/market_evidence.json
 
-# 5. Run deterministic ASO/SEO/policy linter (must return PASS with 0 errors)
+# Seed the 5-table v4.1 operations board (evidence, discrepancies, items, experiments, signoff)
+python3 scripts/make_board.py \
+  --evidence-dir ./growth-projects/myapp/evidence \
+  --out-dir ./growth-projects/myapp/board
+
+# Step 4: Run deterministic Unicode-safe ASO/SEO/Evidence linter (must exit 0)
 python3 scripts/lint_deliverables.py \
   --plan ./growth-projects/myapp/MASTER_GROWTH_PLAN.md \
-  --aso-json ./growth-projects/myapp/aso_draft.json
+  --aso-json ./growth-projects/myapp/aso_draft.json \
+  --require-v41-sections
 
-# 6. Pack the Independent 17-Point Gatekeeper bundle (run in a fresh chat or 2nd LLM)
+# Step 5: Pack Independent Gatekeeper (22-Point Audit) bundle for a second LLM / fresh session
 python3 scripts/pack_for_chat.py \
   --profile ./growth-projects/myapp/profile.yaml \
   --evidence-dir ./growth-projects/myapp/evidence \
@@ -119,48 +109,43 @@ python3 scripts/pack_for_chat.py \
   --mode gatekeeper \
   --out ./growth-projects/myapp/gatekeeper_bundle.md
 
-# 7. Export human-readable styled PDF report (share both .md and .pdf!)
+# Step 6: Export verified stakeholder PDF (renders/boxes Mermaid & callouts, checks extracted text)
 python3 scripts/export_pdf.py \
   --input ./growth-projects/myapp/MASTER_GROWTH_PLAN.md \
   --out ./growth-projects/myapp/MYAPP_ORGANIC_GROWTH_REPORT.pdf \
-  --verdict "PASS — 9.4/10"
+  --gatekeeper-status PASSED --blocks 0 --warns 0
+```
+
+### Monday Weekly Growth Loop Scripts
+```bash
+# Ingest App Store Connect, Play Console, GSC, and optional GA4 CSV exports with WoW deltas
+python3 scripts/ingest_metrics.py \
+  --period "2026-12-15..2026-12-21" \
+  --asc-csv ./exports/asc.csv --play-csv ./exports/play.csv --gsc-csv ./exports/gsc.csv \
+  --previous ./growth-projects/myapp/evidence/metrics_prev.json \
+  --out ./growth-projects/myapp/evidence/metrics_2026-12-22.json
+
+# Generate or summarize the Monthly AI-Answer Benchmark sheet (3 runs/engine)
+python3 scripts/benchmark_sheet.py init --prompts-json ./prompts.json --country US --out ./board/ai_benchmark_2026-12.csv
+python3 scripts/benchmark_sheet.py summarize --input ./board/ai_benchmark_2026-12.csv
 ```
 
 ---
 
-### C. Zero-CLI Web Chat Mode (ChatGPT, Claude.ai, Gemini Web UI)
-1. Run steps `1–3` above locally to collect live evidence (`$0`).
-2. Pack everything into one ready-to-upload prompt file:
-   ```bash
-   python3 scripts/pack_for_chat.py \
-     --profile ./growth-projects/myapp/profile.yaml \
-     --evidence-dir ./growth-projects/myapp/evidence \
-     --mode audit \
-     --out ./growth-projects/myapp/chat_bundle_audit.md
-   ```
-3. Upload/paste `chat_bundle_audit.md` into **ChatGPT, Claude.ai, or Gemini** to generate your plan.
-4. Save the result, run step `6` (`--mode gatekeeper`), and paste `gatekeeper_bundle.md` into a **second LLM** for independent QA before exporting the PDF (step `7`).
+## Requirements and Cost
+
+- **Default Cost: `$0`** — Pure Python **3.10+ standard library only** (`zero pip install`). Uses free public endpoints (Apple iTunes Lookup/Search/RSS, public Apple & Play pages, Google PageSpeed Insights API).
+- **Optional Free API Keys:**
+  - `PSI_API_KEY` (higher PageSpeed Insights quota)
+  - `CRUX_API_KEY` (Chrome UX Report field LCP/INP/CLS)
+- **Optional Paid Flag:** `--use-monid` on `collect_web.py` invokes the paid Monid CLI (DataForSEO OnPage) only if explicitly passed by the user.
+- **Optional Local Tools (auto-detected, skipped cleanly when absent):** Chrome/Chromium (headless DOM rendering & PDF export), `pandoc` (GFM -> HTML5; stdlib fallback included), `mmdc` (Mermaid -> SVG; boxed note fallback included), `pdftotext` (PDF text leak verification; stdlib fallback included).
 
 ---
 
-### What Every Audit Delivers (Kept Outside This Skill in `growth-projects/<slug>/`)
-1. **`MASTER_GROWTH_PLAN.md`** — Editable full audit, `LV-01`..`LV-N` discrepancy register, SEO/ASO/GEO fixes, 90-day roadmap & kill criteria.
-2. **`<SLUG>_ORGANIC_GROWTH_REPORT.pdf`** — Clean, human-readable A4 stakeholder PDF with Gatekeeper score banner and print-styled tables.
-3. **`BRAND_TRUTH.md`** — Founder sign-off checklist (must be signed before publishing public copy).
-4. **`aso_draft.json`** — Programmatically linted store & web metadata + JSON-LD.
-5. **4 Notion/Airtable CSVs** — `evidence.csv`, `discrepancies.csv`, `items.csv`, `experiments.csv`.
-6. **`gatekeeper_bundle.md`** — Ready-to-paste bundle for a 2nd-LLM independent 17-point QA check (`0–10` rating).
+## Running Tests
 
----
-
-## Requirements
-
-- **Python 3.10+** (pure stdlib — **zero `pip install` needed**).
-- **PDF export (`scripts/export_pdf.py`):** Uses `pandoc` (optional, pure Python fallback included) + headless Chrome/Chromium/Brave/Edge (or `weasyprint` / `wkhtmltopdf`).
-- **Paid APIs:** **None required** (`$0` by default). Optional `--use-monid` flag adds DataForSEO OnPage + mobile Lighthouse if you have Monid CLI installed.
-
----
-
-## Feedback & Rating
-
-Try `organic-growth-audit` on your own app or website, review your Gatekeeper score (`0–10`), and share your rating or improvement ideas using [`CONTRIBUTING.md`](./CONTRIBUTING.md)!
+All unit and regression tests run 100% offline against marked synthetic fixtures in `tests/fixtures/`:
+```bash
+python3 -m unittest discover -s tests -v
+```

@@ -1,0 +1,45 @@
+{
+  "_test_data_notice": "SYNTHETIC TEST FIXTURE ONLY",
+  "resultCount": 3,
+  "results": [
+    {
+      "trackId": 100001,
+      "trackName": "Budget Buddy: Bill Reminder",
+      "sellerName": "Buddy Inc",
+      "averageUserRating": 4.7,
+      "userRatingCount": 1200,
+      "primaryGenreName": "Finance",
+      "releaseDate": "2024-01-10T00:00:00Z",
+      "currentVersionReleaseDate": "2026-12-10T00:00:00Z",
+      "languageCodesISO2A": ["EN", "ES"],
+      "screenshotUrls": ["https://example.invalid/1.png", "https://example.invalid/2.png"],
+      "description": "Manage every bill reminder in seconds. Can I sync across devices? Yes."
+    },
+    {
+      "trackId": 999000111,
+      "trackName": "PocketPulse",
+      "sellerName": "PocketPulse Labs",
+      "averageUserRating": 4.5,
+      "userRatingCount": 40,
+      "primaryGenreName": "Finance",
+      "releaseDate": "2026-06-01T00:00:00Z",
+      "currentVersionReleaseDate": "2026-12-15T00:00:00Z",
+      "languageCodesISO2A": ["EN"],
+      "screenshotUrls": ["https://example.invalid/a.png"],
+      "description": "Simple bill tracking for weekly cashflow."
+    },
+    {
+      "trackId": 100002,
+      "trackName": "CashFlow Planner & Bills",
+      "sellerName": "Flow Corp",
+      "averageUserRating": 4.4,
+      "userRatingCount": 300,
+      "primaryGenreName": "Finance",
+      "releaseDate": "2025-02-01T00:00:00Z",
+      "currentVersionReleaseDate": "2026-11-20T00:00:00Z",
+      "languageCodesISO2A": ["EN"],
+      "screenshotUrls": ["https://example.invalid/b.png"],
+      "description": "What is the easiest way to spot recurring charges? Try CashFlow."
+    }
+  ]
+}
