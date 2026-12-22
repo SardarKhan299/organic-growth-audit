@@ -35,7 +35,7 @@ Before running it on your own product, inspect the worked fictional demo in [`ex
 Clone (or unzip) this folder anywhere on your machine and run:
 
 ```bash
-git clone https://github.com/<YOUR_ORG_OR_USER>/organic-growth-audit.git
+git clone https://github.com/SardarKhan299/organic-growth-audit.git
 cd organic-growth-audit
 chmod +x install.sh
 ./install.sh
@@ -51,10 +51,10 @@ This symlinks `organic-growth-audit` into:
 ### Option 2 — Agent Skills CLI / Claude Code Plugin Marketplace (After Publishing to GitHub)
 ```bash
 # Universal Agent Skills CLI (Antigravity, Claude Code, Cursor, Codex, Windsurf)
-npx skills add <YOUR_ORG_OR_USER>/organic-growth-audit
+npx skills add SardarKhan299/organic-growth-audit
 
 # Or inside Claude Code:
-/plugin marketplace add <YOUR_ORG_OR_USER>/organic-growth-audit
+/plugin marketplace add SardarKhan299/organic-growth-audit
 /plugin install organic-growth-audit@organic-growth-audit-marketplace
 ```
 
