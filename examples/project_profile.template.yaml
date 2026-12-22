@@ -1,0 +1,33 @@
+# Per-Project Profile Template (Keep Outside the Generic Skill!)
+# Copy this file to: <your-projects-dir>/<project-slug>/profile.yaml
+
+project_name: "Example App"
+slug: "example-app"
+legal_entity: "UNKNOWN"
+
+# Choose one: two_sided_marketplace | b2c_mobile_app | b2b_saas | local_service_ecommerce
+business_model: "b2c_mobile_app"
+
+# Choose one: lean_v4 (pre-launch / <1k users) | scale_v3 (>1k users or >30 items/week)
+stage: "lean_v4"
+
+properties:
+  website_url: "https://example.com"
+  android_package_id: "com.example.app"     # Leave empty "" if web-only
+  ios_app_id: "123456789"                   # Numeric App Store ID; leave empty "" if web-only
+  repo_path: ""                             # Optional local path for CODEBASE_CONFIRMED checks
+
+markets:
+  # Choose one: worldwide | regional
+  # If "worldwide", audit ALL live Play Store / App Store translations (top 16+ global locales), never focusing on one region like NL!
+  market_scope: "worldwide"
+  primary_country: "US"                     # ISO-2 country code (e.g. US, GB, DE, JP, NL)
+  secondary_countries: ["GB", "DE", "FR", "ES", "JP", "BR"]
+  languages: ["en", "de", "fr", "es", "ja", "pt"]
+  launch_city_or_region: ""                 # Required only for regional / two_sided_marketplace / local_service
+
+north_star_metric: "UNKNOWN"
+current_active_users_band: "UNKNOWN"        # e.g. pre_launch | <100 | 100-1k | 1k-10k | 10k+
+known_competitors: []                       # Optional list of 2-5 direct competitor names/domains
+brand_truth_path: "./BRAND_TRUTH.md"
+notes: ""

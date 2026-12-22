@@ -1,0 +1,9 @@
+{
+  "name": "organic-growth-audit",
+  "version": "1.2.0",
+  "description": "Evidence-backed Technical SEO, Dual-Store ASO (Google Play & Apple App Store), GEO/AEO, and Stage-Adaptive Growth Ops skill with deterministic Python collectors, ASO/SEO linter, 17-point cross-LLM Gatekeeper, and styled PDF report exporter.",
+  "license": "MIT",
+  "skills": [
+    "./"
+  ]
+}

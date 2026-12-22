@@ -1,0 +1,13 @@
+{
+  "name": "organic-growth-audit-marketplace",
+  "owner": {
+    "name": "Organic Growth Audit Contributors"
+  },
+  "plugins": [
+    {
+      "name": "organic-growth-audit",
+      "source": "./",
+      "description": "Portable, LLM-agnostic organic growth audit & execution OS (SEO, Dual-Store ASO, GEO/AEO, deterministic scripts, 17-point Gatekeeper, and PDF report export)."
+    }
+  ]
+}

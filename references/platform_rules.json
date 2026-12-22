@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0.0",
+  "freshness_window_days": 90,
+  "last_full_review_date": "2026-12-21",
+  "apple_app_store": {
+    "last_verified_date": "2026-12-15",
+    "source_urls": [
+      "https://developer.apple.com/app-store/product-page/",
+      "https://developer.apple.com/help/app-store-connect/reference/app-information/"
+    ],
+    "limits": {
+      "name_max_chars": 30,
+      "subtitle_max_chars": 30,
+      "keywords_max_chars": 100,
+      "promotional_text_max_chars": 170,
+      "description_max_chars": 4000
+    },
+    "keyword_rules": {
+      "delimiter": ",",
+      "allow_spaces_after_comma": false,
+      "forbidden_generic_tokens": ["app", "apps", "iphone", "ipad", "ios", "free"],
+      "disallow_duplicate_words_between_name_and_subtitle": true,
+      "disallow_duplicate_words_from_name_and_subtitle": true,
+      "disallow_competitor_trademarks": true,
+      "notes": "Keywords combine across Name + Subtitle + Keywords ONLY within the same localization; they do NOT combine across different storefront locales. Never duplicate words between Name and Subtitle either."
+    },
+    "discovery_signals_2025_2026": {
+      "screenshot_caption_ocr_indexed": true,
+      "in_app_events_indexed": true,
+      "organic_custom_product_pages_supported": true,
+      "recommended_update_cadence_days_max": 90,
+      "note": "Optimize screenshot overlay captions for both human conversion and search relevance; use Custom Product Pages and In-App Events for intent-specific discovery; flag apps un-updated for >90 days."
+    },
+    "storefront_secondary_locales": {
+      "NL": ["nl-NL", "en-GB"],
+      "DE": ["de-DE", "en-GB"],
+      "FR": ["fr-FR", "en-GB"],
+      "ES": ["es-ES", "en-GB"],
+      "US": ["en-US", "es-MX"],
+      "CA": ["en-CA", "fr-CA", "en-US"],
+      "GB": ["en-GB"]
+    },
+    "age_rating_policy": {
+      "top_tier": "18+",
+      "retired_tier": "17+",
+      "effective_date": "2025-07",
+      "note": "Apple retired the 17+ tier in July 2025; mature/adult apps use 18+."
+    },
+    "localization_code_check": {
+      "ios_info_plist_key": "CFBundleLocalizations",
+      "note": "To display multiple languages on the App Store product page, both App Store Connect metadata AND iOS bundle localizations (CFBundleLocalizations / .lproj) must align."
+    }
+  },
+  "google_play": {
+    "last_verified_date": "2026-12-15",
+    "source_urls": [
+      "https://support.google.com/googleplay/android-developer/answer/9859152",
+      "https://developer.android.com/guide/playcore/in-app-review"
+    ],
+    "limits": {
+      "title_max_chars": 30,
+      "short_description_max_chars": 80,
+      "full_description_max_chars": 4000
+    },
+    "metadata_policy": {
+      "disallow_price_or_promo_claims_in_title": true,
+      "disallow_excessive_caps_or_emojis_in_title": true,
+      "disallow_unattributed_ranking_claims": true,
+      "require_valid_developer_website_not_admin_or_staging": true
+    },
+    "in_app_review_policy": {
+      "forbid_pre_prompt_question": true,
+      "forbid_review_gating": true,
+      "rule": "Never ask a sentiment, satisfaction, or yes/no filter question before or alongside launching the Google Play In-App Review flow. Trigger at a later neutral session after a verified value milestone."
+    }
+  },
+  "technical_seo": {
+    "last_verified_date": "2026-12-15",
+    "source_urls": [
+      "https://developers.google.com/search/docs/appearance/structured-data/software-app",
+      "https://web.dev/articles/vitals"
+    ],
+    "cwv_mobile_good_thresholds": {
+      "lcp_seconds_max": 2.5,
+      "inp_ms_max": 200,
+      "cls_max": 0.1
+    },
+    "deprecated_rich_results": [
+      {
+        "schema_type": "FAQPage",
+        "deprecated_date": "2026-05-07",
+        "note": "Google deprecated FAQPage rich results for general commercial sites; keep visible Q&A content for users/GEO, but do not pitch FAQPage schema as a SERP rich-snippet win."
+      }
+    ],
+    "schema_org_gotchas": [
+      {
+        "type": "MobileApplication",
+        "forbidden_property": "availableLanguage",
+        "correct_property": "inLanguage",
+        "note": "availableLanguage belongs on ContactPoint/ServiceChannel; use inLanguage on MobileApplication / SoftwareApplication / WebPage."
+      }
+    ],
+    "http_integrity": {
+      "robots_txt_must_be_text_plain": true,
+      "sitemap_xml_must_be_xml": true,
+      "unknown_routes_must_return_404_or_410": true,
+      "max_redirect_hops": 1,
+      "require_ssr_nav_links": true,
+      "require_open_graph_tags": true,
+      "title_recommended_chars": [35, 60],
+      "meta_description_recommended_chars": [110, 160],
+      "store_cta_urls_must_include_app_id": true,
+      "forbidden_generic_store_urls": [
+        "https://play.google.com",
+        "https://play.google.com/",
+        "https://apps.apple.com",
+        "https://apps.apple.com/"
+      ]
+    }
+  },
+  "geo_aeo_ai_crawlers": {
+    "last_verified_date": "2026-12-21",
+    "required_search_bots": ["Googlebot", "Bingbot"],
+    "three_tier_crawler_taxonomy": {
+      "openai": {
+        "search_indexing": "OAI-SearchBot",
+        "user_triggered_fetch": "ChatGPT-User",
+        "model_training": "GPTBot"
+      },
+      "anthropic": {
+        "search_indexing": "Claude-SearchBot",
+        "user_triggered_fetch": "Claude-User",
+        "model_training": "ClaudeBot"
+      },
+      "perplexity": {
+        "search_indexing": "PerplexityBot",
+        "user_triggered_fetch": "Perplexity-User",
+        "model_training": null
+      },
+      "google_control_token": "Google-Extended",
+      "apple_control_token": "Applebot-Extended"
+    },
+    "recommended_default_for_growth": "Allow search_indexing and user_triggered_fetch bots explicitly in robots.txt; decide separately with founder/legal whether to allow or disallow model_training tokens."
+  }
+}

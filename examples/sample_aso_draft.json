@@ -1,0 +1,29 @@
+{
+  "project_name": "Example App",
+  "locales": {
+    "en-US": {
+      "apple": {
+        "name": "Example: Fast Budget Planner",
+        "subtitle": "Track bills and save weekly",
+        "keywords": "expense,tracker,savings,money,finance,reminder,split,receipts,cashflow,recurring",
+        "promotional_text": "Stay ahead of every recurring bill with smart reminders and clear weekly cashflow views.",
+        "description": "Example helps you track bills, manage recurring subscriptions, and see upcoming cashflow in seconds."
+      },
+      "google_play": {
+        "title": "Example: Fast Budget Planner",
+        "short_description": "Track recurring bills, spot unused subscriptions, and plan weekly cashflow.",
+        "full_description": "Example helps you organize bills, track spending, and stay ahead of due dates."
+      }
+    }
+  },
+  "competitor_names": ["Mint", "YNAB", "Rocket Money"],
+  "json_ld_snippets": [
+    {
+      "@context": "https://schema.org",
+      "@type": "MobileApplication",
+      "name": "Example",
+      "operatingSystem": "iOS, Android",
+      "inLanguage": ["en"]
+    }
+  ]
+}
