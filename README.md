@@ -48,7 +48,7 @@ This symlinks `organic-growth-audit` into:
 
 *(Prefer project-scoped installation? Run `./install.sh --project /path/to/your-repo`.)*
 
-### Option 2 — Agent Skills CLI / Claude Code Plugin Marketplace (After Publishing to GitHub)
+### Option 2 — Agent Skills CLI / Claude Code Plugin Marketplace
 ```bash
 # Universal Agent Skills CLI (Antigravity, Claude Code, Cursor, Codex, Windsurf)
 npx skills add SardarKhan299/organic-growth-audit
@@ -59,27 +59,89 @@ npx skills add SardarKhan299/organic-growth-audit
 ```
 
 ### Option 3 — Cursor
-Reference `./SKILL.md` from `.cursor/rules/` or install via `npx skills add`.
+Reference `./SKILL.md` from `.cursor/rules/` or install via `npx skills add SardarKhan299/organic-growth-audit`.
 
-### Option 4 — Zero-CLI Web Chat Mode (ChatGPT, Claude.ai, Gemini Web UI)
-Run the free collectors locally (`--worldwide` checks top 16 global Play/App Store locales, or pass `--countries` / `--languages` for regional apps), pack everything into one clean bundle, and upload/paste it into any web chat:
+---
+
+## How to Use (Step-by-Step)
+
+### A. Inside Antigravity, Claude Code, Codex CLI, or Cursor (1 Prompt)
+Pick the prompt matching your product type and paste your real URLs/IDs:
+
+**1. Worldwide Mobile App + Website (`market_scope: worldwide`)**
+> *"Use `organic-growth-audit` to audit `https://yourapp.com`, Android `com.your.app`, and iOS `123456789` — `market_scope: worldwide` (audit all Play Store & App Store translations), business model `b2c_mobile_app`, stage `lean_v4`. Deliver both `MASTER_GROWTH_PLAN.md` and the styled `.pdf` report."*
+
+**2. Regional / Single-Country App or Marketplace (`market_scope: regional`)**
+> *"Use `organic-growth-audit` to audit `https://yourapp.com`, Android `com.your.app`, and iOS `123456789` for `US,GB` (`en`), `market_scope: regional`, business model `two_sided_marketplace`, stage `lean_v4`."*
+
+**3. Web-Only SaaS / Website (`b2b_saas`)**
+> *"Use `organic-growth-audit` to audit `https://yoursaas.com` (web-only, no mobile apps), `market_scope: worldwide`, business model `b2b_saas`, stage `lean_v4`."*
+
+*(Optional: include `repo_path: /path/to/your/codebase` if you also want `CODEBASE_CONFIRMED` checks on SSR rendering, `Info.plist` / `locales_config.xml`, analytics/privacy SDKs, and `in_app_review` compliance.)*
+
+---
+
+### B. Full Manual CLI Pipeline (Any Terminal or CI)
+Keep each audited product in its own folder outside this skill repo (e.g., `growth-projects/<slug>/`):
+
 ```bash
-python3 scripts/collect_web.py --url "https://yourproduct.com" --out ./growth-projects/myapp/evidence/web_evidence.json
-python3 scripts/collect_stores.py --android-id "com.your.app" --ios-id "123456789" --worldwide --out ./growth-projects/myapp/evidence/store_evidence.json
+# 1. Copy the blank project profile template
+mkdir -p ./growth-projects/myapp/evidence
+cp examples/project_profile.template.yaml ./growth-projects/myapp/profile.yaml
+
+# 2. Collect live web SEO/GEO evidence ($0 default; add --use-monid for Lighthouse/DataForSEO)
+python3 scripts/collect_web.py \
+  --url "https://yourapp.com" \
+  --out ./growth-projects/myapp/evidence/web_evidence.json
+
+# 3. Collect live Google Play & Apple App Store evidence
+#    Use --worldwide for global apps (16 major markets), or --countries / --languages for regional apps
+python3 scripts/collect_stores.py \
+  --android-id "com.your.app" \
+  --ios-id "123456789" \
+  --worldwide \
+  --out ./growth-projects/myapp/evidence/store_evidence.json
+
+# 4. Ask your AI agent (or Web Chat bundle below) to draft MASTER_GROWTH_PLAN.md + aso_draft.json
+
+# 5. Run deterministic ASO/SEO/policy linter (must return PASS with 0 errors)
+python3 scripts/lint_deliverables.py \
+  --plan ./growth-projects/myapp/MASTER_GROWTH_PLAN.md \
+  --aso-json ./growth-projects/myapp/aso_draft.json
+
+# 6. Pack the Independent 17-Point Gatekeeper bundle (run in a fresh chat or 2nd LLM)
 python3 scripts/pack_for_chat.py \
   --profile ./growth-projects/myapp/profile.yaml \
   --evidence-dir ./growth-projects/myapp/evidence \
-  --mode audit \
-  --out ./growth-projects/myapp/chat_bundle_audit.md
+  --brand-truth ./growth-projects/myapp/BRAND_TRUTH.md \
+  --draft-plan ./growth-projects/myapp/MASTER_GROWTH_PLAN.md \
+  --aso-json ./growth-projects/myapp/aso_draft.json \
+  --mode gatekeeper \
+  --out ./growth-projects/myapp/gatekeeper_bundle.md
+
+# 7. Export human-readable styled PDF report (share both .md and .pdf!)
+python3 scripts/export_pdf.py \
+  --input ./growth-projects/myapp/MASTER_GROWTH_PLAN.md \
+  --out ./growth-projects/myapp/MYAPP_ORGANIC_GROWTH_REPORT.pdf \
+  --verdict "PASS — 9.4/10"
 ```
 
 ---
 
-## Quick Usage (1 Prompt in Any AI Agent)
+### C. Zero-CLI Web Chat Mode (ChatGPT, Claude.ai, Gemini Web UI)
+1. Run steps `1–3` above locally to collect live evidence (`$0`).
+2. Pack everything into one ready-to-upload prompt file:
+   ```bash
+   python3 scripts/pack_for_chat.py \
+     --profile ./growth-projects/myapp/profile.yaml \
+     --evidence-dir ./growth-projects/myapp/evidence \
+     --mode audit \
+     --out ./growth-projects/myapp/chat_bundle_audit.md
+   ```
+3. Upload/paste `chat_bundle_audit.md` into **ChatGPT, Claude.ai, or Gemini** to generate your plan.
+4. Save the result, run step `6` (`--mode gatekeeper`), and paste `gatekeeper_bundle.md` into a **second LLM** for independent QA before exporting the PDF (step `7`).
 
-Once installed, open **Antigravity, Claude Code, Codex, or Cursor** and prompt:
-
-> *"Use `organic-growth-audit` to audit `https://yourapp.com`, Android `com.your.app`, and iOS `123456789` — `market_scope: worldwide` (audit all Play Store & App Store translations), business model `b2c_mobile_app`, stage `lean_v4`."*
+---
 
 ### What Every Audit Delivers (Kept Outside This Skill in `growth-projects/<slug>/`)
 1. **`MASTER_GROWTH_PLAN.md`** — Editable full audit, `LV-01`..`LV-N` discrepancy register, SEO/ASO/GEO fixes, 90-day roadmap & kill criteria.
