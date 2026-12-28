@@ -243,6 +243,18 @@ def lint_aso_json(
                                     f"[{locale}] APPLE_KEYWORD_COMPETITOR_TRADEMARK: '{word}' matches competitor list."
                                 )
 
+            for ev_idx, ev in enumerate(apple.get("in_app_events") or []):
+                if not isinstance(ev, dict):
+                    continue
+                for ev_field, rule_field in (("name", "in_app_event_name"), ("short_description", "in_app_event_short_description"), ("long_description", "in_app_event_long_description")):
+                    ev_val = ev.get(ev_field)
+                    if ev_val is not None:
+                        max_len = rules.limit("apple", rule_field)
+                        clen = nfc_len(str(ev_val))
+                        counts_rows.append({"locale": locale, "field": f"apple.in_app_events[{ev_idx}].{ev_field}", "chars": clen, "limit": max_len})
+                        if clen > max_len:
+                            errors.append(f"[{locale}] APPLE_EVENT_{ev_field.upper()}_OVERFLOW: {clen}/{max_len} chars.")
+
         play = stores.get("google_play") or {}
         if play:
             for field in ("title", "short_description", "full_description", "whats_new"):
@@ -266,10 +278,28 @@ def lint_aso_json(
                     errors.append(f"[{locale}] PLAY_TITLE_REPEATED_PUNCT: Remove repeated special characters from Google Play title.")
 
             full_desc = str(play.get("full_description") or "")
-            if full_desc and UNATTRIBUTED_TESTIMONIAL_RE.search(full_desc):
-                warnings.append(
-                    f"[{locale}] PLAY_UNATTRIBUTED_TESTIMONIAL: Quoted text in full description may violate Play's ban on unattributed/anonymous testimonials."
-                )
+            if full_desc:
+                play_min_desc = rules.play_full_description_min_chars()
+                if nfc_len(full_desc) < play_min_desc:
+                    warnings.append(
+                        f"[{locale}] PLAY_FULL_DESC_THIN: Full description is {nfc_len(full_desc)}/4000 chars (< {play_min_desc} recommended for Google Play NLP keyword indexing)."
+                    )
+                if UNATTRIBUTED_TESTIMONIAL_RE.search(full_desc):
+                    warnings.append(
+                        f"[{locale}] PLAY_UNATTRIBUTED_TESTIMONIAL: Quoted text in full description may violate Play's ban on unattributed/anonymous testimonials."
+                    )
+
+            for pc_idx, pc in enumerate(play.get("promotional_content") or []):
+                if not isinstance(pc, dict):
+                    continue
+                for pc_field, rule_field in (("headline", "promotional_content_headline"), ("description", "promotional_content_description")):
+                    pc_val = pc.get(pc_field)
+                    if pc_val is not None:
+                        max_len = rules.limit("google_play", rule_field)
+                        clen = nfc_len(str(pc_val))
+                        counts_rows.append({"locale": locale, "field": f"google_play.promotional_content[{pc_idx}].{pc_field}", "chars": clen, "limit": max_len})
+                        if clen > max_len:
+                            errors.append(f"[{locale}] PLAY_LIVEOPS_{pc_field.upper()}_OVERFLOW: {clen}/{max_len} chars.")
 
     for idx, snippet in enumerate(aso.get("json_ld_snippets") or []):
         if not isinstance(snippet, dict):

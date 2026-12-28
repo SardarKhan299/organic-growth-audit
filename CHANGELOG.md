@@ -2,6 +2,16 @@
 
 All notable changes to `organic-growth-audit` are documented in this file.
 
+## [2.1.0] — 2026-12-28
+
+Dedicated Dual-Store ASO & Mobile Codebase Technical Audit upgrades (pure Python 3.10+ stdlib, 44 passing offline unit tests).
+
+### Added & Changed
+- **Mobile Codebase Technical ASO & Privacy Auditor (`scripts/audit_mobile_codebase.py`):** Scans Flutter/Android/iOS repos for non-ARB custom localization tables, `CFBundleLocalizations` parity, iOS Universal Link entitlements (`applinks:`) vs Android `autoVerify`, `PrivacyInfo.xcprivacy`, Meta/Facebook Android SDK auto-logging flags, `NSLocationAlways*` background location, Android R8 release shrinking, IAP SKU catalogs, `FirebaseAnalytics`/`in_app_review` calls, and `fastlane/metadata/`.
+- **Expanded ASO Rules (`references/platform_rules.json` & `scripts/rules.py`):** Added sourced rules for Apple `screenshots_max` (`10`), Apple In-App Events (`30`/`50`/`120`), Google Play `screenshots_max` (`8`), `feature_graphic_px` (`1024x500`), `app_tags_max` (`5`), Play LiveOps Promotional Content (`80`/`500`), Play Full Description recommended floor (`1,500` chars), `ab_test_min_weekly_store_views` (`1,000`), Android Vitals thresholds (`1.09%` crash / `0.47%` ANR), and 6-dimension `aso_scorecard_weights` (0–100 Challenger vs Dominant rubric).
+- **Linter & PDF Exporter (`scripts/lint_deliverables.py`, `scripts/export_pdf.py`):** Added `PLAY_FULL_DESC_THIN` advisory warning, Apple In-App Event & Play LiveOps character limit validation, and `--banner-title` support for team action-plan PDFs.
+- **Templates, Skill Docs & Tests (`SKILL.md`, `references/output_templates.md`, `tests/test_mobile_codebase_audit.py`):** Documented `audit_mobile_codebase.py`, 0–100 ASO Baseline Scorecard, origin-country visitor storefronts, 5 Play Tags, Feature Graphic, seasonal In-App Events/LiveOps, 48-hour Review Reply SOP, traffic-gated PPO/SLE testing, and offline regression tests.
+
 ## [2.0.0] — 2026-12-22
 
 Major v4.1 alignment and accuracy upgrade across all collectors, rules, linter, operating system, weekly loop, PDF exporter, and automated test suite.

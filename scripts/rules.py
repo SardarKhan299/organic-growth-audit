@@ -72,6 +72,15 @@ class PlatformRules:
     def update_cadence_days_max(self) -> int:
         return int(self.data["recommendations"]["update_cadence_days_max"]["value"])
 
+    def play_full_description_min_chars(self) -> int:
+        return int(self.data["recommendations"]["play_full_description_recommended_min_chars"]["value"])
+
+    def ab_test_min_weekly_store_views(self) -> int:
+        return int(self.data["recommendations"]["ab_test_min_weekly_store_views"]["value"])
+
+    def aso_scorecard_weights(self) -> dict[str, int]:
+        return {str(k): int(v) for k, v in self.data["recommendations"]["aso_scorecard_weights"]["value"].items()}
+
     def crawler_groups(self) -> dict[str, list[str]]:
         geo = self.data["geo_aeo_ai_crawlers"]
         tiers = geo["three_tier_taxonomy"]["value"]

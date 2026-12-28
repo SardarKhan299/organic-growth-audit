@@ -60,6 +60,38 @@
         "verified_at": "2026-12-22",
         "evidence_status": "VERIFIED_AT_DATE",
         "notes": "Never wire SKStoreReviewController to a button; never gate on a rating or sentiment question."
+      },
+      "screenshots_max": {
+        "value": 10,
+        "unit": "images_per_device",
+        "source_url": "https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications",
+        "verified_at": "2026-12-28",
+        "evidence_status": "VERIFIED_AT_DATE",
+        "notes": "Up to 10 screenshots per device class; first 3 portrait screenshots render in App Store search results."
+      },
+      "in_app_event_name": {
+        "value": 30,
+        "unit": "characters",
+        "source_url": "https://developer.apple.com/app-store/in-app-events/",
+        "verified_at": "2026-12-28",
+        "evidence_status": "VERIFIED_AT_DATE",
+        "notes": "In-App Event name (30 chars) is indexed in App Store search and appears on editorial/Explore surfaces."
+      },
+      "in_app_event_short_description": {
+        "value": 50,
+        "unit": "characters",
+        "source_url": "https://developer.apple.com/app-store/in-app-events/",
+        "verified_at": "2026-12-28",
+        "evidence_status": "VERIFIED_AT_DATE",
+        "notes": "In-App Event short description (50 chars) displays on event cards and is indexed in App Store search."
+      },
+      "in_app_event_long_description": {
+        "value": 120,
+        "unit": "characters",
+        "source_url": "https://developer.apple.com/app-store/in-app-events/",
+        "verified_at": "2026-12-28",
+        "evidence_status": "VERIFIED_AT_DATE",
+        "notes": "In-App Event long description displayed on the expanded event details page."
       }
     },
     "keyword_rules": {
@@ -200,6 +232,46 @@
         "verified_at": "2026-12-22",
         "evidence_status": "VERIFIED_AT_DATE",
         "notes": "Up to 50 custom store listings targeted by country, URL, search keyword, or user state."
+      },
+      "screenshots_max": {
+        "value": 8,
+        "unit": "images_per_device",
+        "source_url": "https://support.google.com/googleplay/android-developer/answer/9866151",
+        "verified_at": "2026-12-28",
+        "evidence_status": "VERIFIED_AT_DATE",
+        "notes": "Minimum 2, maximum 8 screenshots per supported device form factor."
+      },
+      "feature_graphic_px": {
+        "value": "1024x500",
+        "unit": "pixels",
+        "source_url": "https://support.google.com/googleplay/android-developer/answer/9866151",
+        "verified_at": "2026-12-28",
+        "evidence_status": "VERIFIED_AT_DATE",
+        "notes": "Required 1024x500px graphic for Play Store promotion cards and promo video cover."
+      },
+      "app_tags_max": {
+        "value": 5,
+        "unit": "tags",
+        "source_url": "https://support.google.com/googleplay/android-developer/answer/9859673",
+        "verified_at": "2026-12-28",
+        "evidence_status": "VERIFIED_AT_DATE",
+        "notes": "Up to 5 Play Console app tags driving Similar Apps and Explore peer matching."
+      },
+      "promotional_content_headline": {
+        "value": 80,
+        "unit": "characters",
+        "source_url": "https://developer.android.com/distribute/promotional-content",
+        "verified_at": "2026-12-28",
+        "evidence_status": "VERIFIED_AT_DATE",
+        "notes": "Google Play Promotional Content (LiveOps) event card headline limit."
+      },
+      "promotional_content_description": {
+        "value": 500,
+        "unit": "characters",
+        "source_url": "https://developer.android.com/distribute/promotional-content",
+        "verified_at": "2026-12-28",
+        "evidence_status": "VERIFIED_AT_DATE",
+        "notes": "Google Play Promotional Content (LiveOps) event description limit."
       }
     },
     "title_blocklist": {
@@ -380,6 +452,53 @@
       "verified_at": "2026-12-22",
       "evidence_status": "RECOMMENDATION",
       "notes": "Repeating words between Apple name and subtitle wastes limited keyword reach (WARN, not policy FAIL)."
+    },
+    "play_full_description_recommended_min_chars": {
+      "value": 1500,
+      "unit": "characters",
+      "source_url": "https://support.google.com/googleplay/android-developer/answer/13393723",
+      "verified_at": "2026-12-28",
+      "evidence_status": "RECOMMENDATION",
+      "notes": "Google Play indexes the Full Description via NLP; Challenger apps under 1,500 chars typically under-utilize indexed keyword real estate (WARN, not policy FAIL)."
+    },
+    "ab_test_min_weekly_store_views": {
+      "value": 1000,
+      "unit": "store_page_views_per_week",
+      "source_url": "https://support.google.com/googleplay/android-developer/answer/9845334",
+      "verified_at": "2026-12-28",
+      "evidence_status": "RECOMMENDATION",
+      "notes": "Minimum weekly product page views per locale before launching Apple PPO or Google Play SLE split tests; below this floor, ship bold sequential upgrades."
+    },
+    "android_vitals_crash_rate_max_pct": {
+      "value": 1.09,
+      "unit": "percent",
+      "source_url": "https://developer.android.com/topic/performance/vitals",
+      "verified_at": "2026-12-28",
+      "evidence_status": "VERIFIED_AT_DATE",
+      "notes": "Google Play overall bad-behavior threshold for user-perceived crash rate; exceeding it can reduce Play visibility."
+    },
+    "android_vitals_anr_rate_max_pct": {
+      "value": 0.47,
+      "unit": "percent",
+      "source_url": "https://developer.android.com/topic/performance/vitals",
+      "verified_at": "2026-12-28",
+      "evidence_status": "VERIFIED_AT_DATE",
+      "notes": "Google Play overall bad-behavior threshold for user-perceived ANR rate; exceeding it can reduce Play visibility."
+    },
+    "aso_scorecard_weights": {
+      "value": {
+        "title_subtitle_short_desc": 20,
+        "keywords_metadata": 20,
+        "visual_assets": 25,
+        "conversion_copy_trust": 15,
+        "ratings_reviews": 10,
+        "localization_extras_tech": 10
+      },
+      "unit": "percent_weights_sum_100",
+      "source_url": "https://developer.apple.com/app-store/product-page/",
+      "verified_at": "2026-12-28",
+      "evidence_status": "RECOMMENDATION",
+      "notes": "Weighted 0-100 ASO baseline rubric (A: 85-100, B: 70-84, C: 50-69, D: 30-49, F: 0-29); adjust strictness for Dominant vs Challenger brand tier."
     }
   },
   "hypotheses": {

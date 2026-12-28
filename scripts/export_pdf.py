@@ -514,6 +514,7 @@ def main() -> int:
     parser.add_argument("--input", required=True, help="Path to MASTER_GROWTH_PLAN.md")
     parser.add_argument("--out", required=True, help="Output PDF path")
     parser.add_argument("--title", default="", help="Optional document title for PDF metadata")
+    parser.add_argument("--banner-title", default="Organic Growth Audit & Execution Report", help="Top banner label on page 1")
     parser.add_argument("--gatekeeper-status", default="", choices=["", "PASSED", "FAILED", "NEEDS_VALIDATION"], help="Gatekeeper verdict status")
     parser.add_argument("--blocks", type=int, default=None, help="Gatekeeper BLOCK count")
     parser.add_argument("--warns", type=int, default=None, help="Gatekeeper WARN count")
@@ -531,6 +532,7 @@ def main() -> int:
     banner_text, is_failed = format_banner(args.gatekeeper_status, args.blocks, args.warns, args.verdict)
     verdict_part = f" &nbsp;|&nbsp; <strong>{html.escape(banner_text)}</strong>" if banner_text else ""
     banner_cls = "report-banner failed" if is_failed else "report-banner"
+    banner_label = html.escape(args.banner_title.strip() or "Organic Growth Audit & Execution Report")
 
     full_html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -541,7 +543,7 @@ def main() -> int:
 </head>
 <body>
   <div class="{banner_cls}">
-    <strong>Organic Growth Audit &amp; Execution Report</strong> &nbsp;|&nbsp; Generated: {today}{verdict_part}
+    <strong>{banner_label}</strong> &nbsp;|&nbsp; Generated: {today}{verdict_part}
   </div>
   {body_html}
 </body>
