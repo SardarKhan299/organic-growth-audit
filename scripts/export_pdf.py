@@ -184,7 +184,7 @@ td {
   overflow-wrap: break-word;
   word-break: normal;
 }
-td code { overflow-wrap: anywhere; }
+td code { overflow-wrap: break-word; word-break: normal; }
 tbody tr:nth-child(even) { background: #f8fafc; }
 blockquote {
   margin: 10px 0;

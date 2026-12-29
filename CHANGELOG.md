@@ -2,6 +2,15 @@
 
 All notable changes to `organic-growth-audit` are documented in this file.
 
+## [2.2.0] — 2026-12-29
+
+Client & Stakeholder ASO Metadata Sign-Off Pack, Apple CPP / Play CSL linting, and PDF table print polish (`45` passing offline unit tests).
+
+### Added & Changed
+- **Client & Stakeholder ASO Sign-Off Pack Template (`references/output_templates.md` §3, `SKILL.md`):** Standardized standalone Team Action Plan and Client ASO Metadata & Keyword Review Pack deliverables — including Executive Before vs. After Storefront Transformation table, Phased Language Rollout (with origin-country tourist/visitor storefronts), Monid AI `DataForSEO` keyword volume & localized storefront ranking guidance, transparent `ASA Popularity (5–100)` column, self-contained full copy for all locales directly in the PDF, Launch-Day Apple CPP / Play CSL + Categories & 5 Play Tags copy, and a formal Client Sign-Off Sheet.
+- **Custom Store Pages Linting (`scripts/lint_deliverables.py`, `tests/test_mobile_codebase_audit.py`):** Added deterministic validation for `custom_pages` (`apple.promotional_text <= 170`, `apple.keywords <= 100` with no comma spaces, `google_play.title <= 30` + Play blocklist/emoji checks, `google_play.short_description <= 80`, `google_play.full_description <= 4000`).
+- **PDF Print Table Polish (`scripts/export_pdf.py`):** Replaced `td code { overflow-wrap: anywhere; }` with `overflow-wrap: break-word; word-break: normal;` so numeric figures and short inline code never break mid-digit across table columns.
+
 ## [2.1.0] — 2026-12-28
 
 Dedicated Dual-Store ASO & Mobile Codebase Technical Audit upgrades (pure Python 3.10+ stdlib, 44 passing offline unit tests).

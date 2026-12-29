@@ -101,6 +101,32 @@ class TestMobileCodebaseAuditAndAsoV21(unittest.TestCase):
         self.assertTrue(any("APPLE_EVENT_NAME_OVERFLOW" in e for e in errors))
         self.assertTrue(any("PLAY_LIVEOPS_HEADLINE_OVERFLOW" in e for e in errors))
 
+    def test_linter_validates_custom_pages_cpp_and_csl(self) -> None:
+        rules = load_rules()
+        aso = {
+            "custom_pages": [
+                {
+                    "id": "locals-supply",
+                    "apple": {
+                        "promotional_text": "P" * 175,
+                        "keywords": "host, resident,local",
+                    },
+                    "google_play": {
+                        "title": "Best Free Host App!",
+                        "short_description": "S" * 85,
+                    },
+                }
+            ]
+        }
+        errors: list[str] = []
+        warnings: list[str] = []
+        linter.lint_aso_json(aso, rules, errors, warnings)
+
+        self.assertTrue(any("APPLE_CPP_PROMOTIONAL_TEXT_OVERFLOW" in e for e in errors))
+        self.assertTrue(any("APPLE_CPP_KEYWORDS_SPACES" in e for e in errors))
+        self.assertTrue(any("PLAY_CSL_TITLE_POLICY_VIOLATION" in e for e in errors))
+        self.assertTrue(any("PLAY_CSL_SHORT_DESCRIPTION_OVERFLOW" in e for e in errors))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -109,6 +109,8 @@ python3 scripts/export_pdf.py \
 ```
 Always share clickable links to **both** `MASTER_GROWTH_PLAN.md` and `<PROJECT_SLUG>_ORGANIC_GROWTH_REPORT.pdf`.
 
+For focused **Team Action Sheets** or **Client ASO Metadata & Keyword Sign-Off Packs** (`references/output_templates.md` §3 — including Before vs. After comparison, self-contained multilingual full copy, Apple CPP / Play CSL copy, Categories & 5 Play Tags, ASA Popularity transparency, and optional Monid AI `DataForSEO` keyword intersections), pass `--banner-title` to `scripts/export_pdf.py`.
+
 ---
 
 ## Mode 2 — Monday Weekly Growth Loop (Recurring Execution)

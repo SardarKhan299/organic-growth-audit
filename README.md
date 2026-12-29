@@ -114,6 +114,17 @@ python3 scripts/export_pdf.py \
   --input ./growth-projects/myapp/MASTER_GROWTH_PLAN.md \
   --out ./growth-projects/myapp/MYAPP_ORGANIC_GROWTH_REPORT.pdf \
   --gatekeeper-status PASSED --blocks 0 --warns 0
+
+# Optional: Audit local mobile repo (Flutter/Android/iOS) for Technical ASO & Privacy gaps
+python3 scripts/audit_mobile_codebase.py \
+  --repo ./my-mobile-app \
+  --out ./growth-projects/myapp/evidence/codebase_evidence.json
+
+# Optional: Export focused Team Action Sheet or Client ASO Sign-Off Pack PDF
+python3 scripts/export_pdf.py \
+  --input ./growth-projects/myapp/MYAPP_ASO_METADATA_KEYWORDS_CLIENT_REVIEW.md \
+  --out ./growth-projects/myapp/MYAPP_ASO_METADATA_KEYWORDS_CLIENT_REVIEW.pdf \
+  --banner-title "Android & iOS ASO Metadata & Keyword Review Pack (Client Sign-Off)"
 ```
 
 ### Monday Weekly Growth Loop Scripts

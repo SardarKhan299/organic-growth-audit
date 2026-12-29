@@ -121,3 +121,21 @@ Every `MASTER_GROWTH_PLAN.md` MUST use the exact section numbering below (`## 0`
 3. `items.csv`: `item_id,version,state,channel,audience_side,locale,title,linked_lv_or_goal,claim_ids,native_reviewer,gatekeeper_verdict,approved_by_founder,target_date,publish_mode,published_url`
 4. `experiments.csv`: `exp_id,hypothesis,variable,surface_and_locale,primary_metric,guardrail_metric,sample_window,baseline_value,result,decision`
 5. `signoff.csv`: `signoff_id,item_or_gate,version,role,owner,due_date,status,signed_at,proof_link`
+
+---
+
+## 3. Standalone Deliverables (Team Action Sheet & Client ASO Sign-Off Pack)
+
+Export focused stakeholder PDFs using `scripts/export_pdf.py --banner-title "<Custom Banner>"`:
+
+### 3.1 Team ASO Action Plan (`<PROJECT_SLUG>_ASO_ACTION_PLAN_ANDROID_IOS.pdf`)
+Action-items-only execution sheet grouped by workstream (`Sign-Offs & Keyword Prep`, `Store Console Compliance`, `Dual-Store Metadata & Custom Pages`, `Visual Assets & CRO`, `Mobile Codebase Engineering` from `audit_mobile_codebase.py`, and `4-Week Roadmap + Post-Gate 2 Loop`).
+
+### 3.2 Client & Stakeholder ASO Metadata & Keyword Review Pack (`<PROJECT_SLUG>_ASO_METADATA_KEYWORDS_CLIENT_REVIEW.pdf`)
+Self-contained approval pack for founders, clients, and native reviewers **before** editing Google Play Console or App Store Connect:
+1. **Executive Before vs. After Storefront Transformation Table** (live store state vs. proposed upgrade across titles, subtitles, languages, Play description depth, release notes, trust URLs, and custom pages) + **Phased Language Rollout** (Phase 1 launch locales vs. Phase 2 origin-country visitor storefronts).
+2. **Live Competitor Ratings & Verified Keyword Volumes:** Combine `collect_market.py` + optional Monid AI (`DataForSEO` `/labs/app-store-app-intersection`, `/labs/google-play-app-intersection`, `/labs/*-keywords-for-app`, and localized `/app-store/search` & `/google-play/search`; omit `order_by` on Labs endpoints when default volume sorting applies). Always include an explicit **`ASA Popularity (5–100)`** column (`Pending ASA check` for non-US locales where numeric DataForSEO Labs volumes are unavailable) and avoid backtick-wrapping plain numbers inside tables.
+3. **Linter-Verified Character Count Matrix:** Compact table showing exact Unicode NFC counts across all locales (`PASS — 0 errors, 0 warnings` from `lint_deliverables.py`).
+4. **Complete Self-Contained Multilingual Copy:** Print every single locale's full Apple & Google Play copy directly inside the PDF (never link out to a `.json` file for client or native reviewers); format Apple 100-char keyword strings in fenced `text` blocks so they copy cleanly without wrapping issues. Mark all non-reviewed locales `DRAFT_ONLY — REQUIRES NATIVE SPEAKER REVIEW`.
+5. **Launch-Day Custom Store Pages, Categories & Play Tags Copy:** Full copy and attribution URLs for Apple Custom Product Pages (CPP + non-overlapping keywords), Google Play Custom Store Listings (CSL), Apple Secondary Category, and Google Play 5 App Tags.
+6. **Formal Client & Stakeholder Sign-Off Sheet:** Structured approval table for Founder/Client, Native Reviewers, Privacy Specialist, and Mobile Product Lead.

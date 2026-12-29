@@ -301,6 +301,45 @@ def lint_aso_json(
                         if clen > max_len:
                             errors.append(f"[{locale}] PLAY_LIVEOPS_{pc_field.upper()}_OVERFLOW: {clen}/{max_len} chars.")
 
+    for cp_idx, cp in enumerate(aso.get("custom_pages") or []):
+        if not isinstance(cp, dict):
+            continue
+        cp_id = str(cp.get("id") or f"custom_pages[{cp_idx}]")
+        cp_apple = cp.get("apple") or {}
+        if cp_apple:
+            for field in ("promotional_text", "keywords"):
+                val = cp_apple.get(field)
+                if val is not None:
+                    val_str = str(val)
+                    max_len = rules.limit("apple", field)
+                    clen = nfc_len(val_str)
+                    counts_rows.append({"locale": cp_id, "field": f"apple_cpp.{field}", "chars": clen, "limit": max_len})
+                    if clen > max_len:
+                        errors.append(f"[{cp_id}] APPLE_CPP_{field.upper()}_OVERFLOW: {clen}/{max_len} chars.")
+                    if field == "keywords" and (", " in val_str or " ," in val_str):
+                        errors.append(f"[{cp_id}] APPLE_CPP_KEYWORDS_SPACES: Remove spaces around commas in Apple CPP keywords.")
+
+        cp_play = cp.get("google_play") or {}
+        if cp_play:
+            for field in ("title", "short_description", "full_description"):
+                val = cp_play.get(field)
+                if val is not None:
+                    val_str = str(val)
+                    max_len = rules.limit("google_play", field)
+                    clen = nfc_len(val_str)
+                    counts_rows.append({"locale": cp_id, "field": f"play_csl.{field}", "chars": clen, "limit": max_len})
+                    if clen > max_len:
+                        errors.append(f"[{cp_id}] PLAY_CSL_{field.upper()}_OVERFLOW: {clen}/{max_len} chars.")
+            cp_title = str(cp_play.get("title") or "")
+            if cp_title:
+                for term in play_blocklist:
+                    if match_blocked_term(cp_title, term):
+                        errors.append(f"[{cp_id}] PLAY_CSL_TITLE_POLICY_VIOLATION: Blocked term '{term}' in Play CSL title.")
+                if EMOJI_OR_EMOTICON_RE.search(cp_title):
+                    errors.append(f"[{cp_id}] PLAY_CSL_TITLE_EMOJI: Remove emojis/emoticons from Play CSL title.")
+                if REPEATED_SPECIAL_RE.search(cp_title):
+                    errors.append(f"[{cp_id}] PLAY_CSL_TITLE_REPEATED_PUNCT: Remove repeated special characters from Play CSL title.")
+
     for idx, snippet in enumerate(aso.get("json_ld_snippets") or []):
         if not isinstance(snippet, dict):
             continue
