@@ -127,6 +127,18 @@ class TestMobileCodebaseAuditAndAsoV21(unittest.TestCase):
         self.assertTrue(any("PLAY_CSL_TITLE_POLICY_VIOLATION" in e for e in errors))
         self.assertTrue(any("PLAY_CSL_SHORT_DESCRIPTION_OVERFLOW" in e for e in errors))
 
+    def test_client_aso_review_pack_template_includes_v23_guardrails(self) -> None:
+        templates_md = (SKILL_ROOT / "references" / "output_templates.md").read_text(encoding="utf-8")
+        for required_phrase in [
+            "What We Need From You",
+            "brand collisions",
+            "On-Device Autocomplete Check",
+            "English Meaning",
+            "Cultural & Municipal Trademark Check",
+            "Claims-to-Confirm Verification Table",
+        ]:
+            self.assertIn(required_phrase, templates_md)
+
 
 if __name__ == "__main__":
     unittest.main()

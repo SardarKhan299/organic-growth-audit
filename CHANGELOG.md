@@ -2,6 +2,19 @@
 
 All notable changes to `organic-growth-audit` are documented in this file.
 
+## [2.3.0] — 2026-12-29
+
+Client ASO Review Pack rigor upgrade (`46` passing offline unit tests) — founder decisions upfront, keyword brand-collision filtering, zero-cost on-device autocomplete swap table, English meaning glosses with cultural/municipal checks, and Claims-to-Confirm verification.
+
+### Added & Changed
+- **Client ASO Sign-Off Pack Guardrails (`references/output_templates.md` §3.2, `SKILL.md`, `README.md`):**
+  1. Added **Page-1 Founder / Client Decisions Table ("What We Need From You")** upfront for blocking choices (e.g., naming the exact feature gated behind any paid IAP/Pass to prevent App Store rejection).
+  2. Added **Keyword Brand-Collision & Geo-Relevance Filtering** (explicitly flag & drop unrelated high-volume US brand/insurer collisions, competitor-brand searches, and out-of-market `"near me"` queries) plus **per-locale evidence-coverage counts**.
+  3. Added **Zero-Cost 10-Minute On-Device Autocomplete Check & Pre-Sized `<100`-Char Swap Table** for regional / non-US locales lacking numeric API search volume.
+  4. Added **`English Meaning` Gloss Column** beside every non-English short metadata field + **Cultural & Municipal Trademark Check** (including cross-checking matching in-app localization strings).
+  5. Added **Claims-to-Confirm Verification Table** separating deterministic linter checks from factual product truth with named owners and due dates before release.
+- **Regression Test (`tests/test_mobile_codebase_audit.py`):** Added unit test verifying `references/output_templates.md` §3.2 enforces all 5 Client ASO Sign-Off Pack guardrails alongside the existing zero-leakage suite.
+
 ## [2.2.0] — 2026-12-29
 
 Client & Stakeholder ASO Metadata Sign-Off Pack, Apple CPP / Play CSL linting, and PDF table print polish (`45` passing offline unit tests).

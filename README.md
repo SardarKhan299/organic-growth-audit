@@ -1,4 +1,4 @@
-# `organic-growth-audit` (`v2.0.0`) — Open, LLM-Agnostic Organic Growth & Weekly Execution Skill
+# `organic-growth-audit` (`v2.3.0`) — Open, LLM-Agnostic Organic Growth & Weekly Execution Skill
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Agent Skills Spec](https://img.shields.io/badge/Spec-Agent%20Skills%20(SKILL.md)-2563eb.svg)](https://agentskills.io)

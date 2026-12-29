@@ -8,7 +8,7 @@ description: >-
   22-point Independent Gatekeeper pass across any LLM.
 ---
 
-# Organic Growth Audit & Weekly Execution OS (`v2.0.0`)
+# Organic Growth Audit & Weekly Execution OS (`v2.3.0`)
 
 Generate a **v4.1-aligned, evidence-backed Organic Growth Audit & 90-Day Plan** and run a **Monday Weekly Growth Loop** that turns verified data into measurable gains in impressions, product page views, installs, and activated users.
 
@@ -109,7 +109,7 @@ python3 scripts/export_pdf.py \
 ```
 Always share clickable links to **both** `MASTER_GROWTH_PLAN.md` and `<PROJECT_SLUG>_ORGANIC_GROWTH_REPORT.pdf`.
 
-For focused **Team Action Sheets** or **Client ASO Metadata & Keyword Sign-Off Packs** (`references/output_templates.md` §3 — including Before vs. After comparison, self-contained multilingual full copy, Apple CPP / Play CSL copy, Categories & 5 Play Tags, ASA Popularity transparency, and optional Monid AI `DataForSEO` keyword intersections), pass `--banner-title` to `scripts/export_pdf.py`.
+For focused **Team Action Sheets** or **Client ASO Metadata & Keyword Sign-Off Packs** (`references/output_templates.md` §3 — including Page-1 Founder Decisions, Before vs. After comparison, keyword brand-collision & geo filtering, zero-cost on-device autocomplete `<100`-char swap table, self-contained multilingual full copy with English meaning glosses & cultural/municipal checks, Apple CPP / Play CSL copy, Categories & 5 Play Tags, Claims-to-Confirm verification table, ASA Popularity transparency, and optional Monid AI `DataForSEO` keyword intersections), pass `--banner-title` to `scripts/export_pdf.py`.
 
 ---
 
