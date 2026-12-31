@@ -696,6 +696,53 @@ def crawl_urls(
     return rows, crawl_flags
 
 
+def inspect_landing_cro_and_geo(
+    raw_html: str,
+    homepage: dict[str, Any],
+    rendered: dict[str, Any],
+) -> dict[str, Any]:
+    """Inspect landing page CRO & Answer-Engine (GEO) structural readiness from raw HTML."""
+    body = raw_html or ""
+    body_lower = body.lower()
+
+    h2_texts = [
+        re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m)).strip()
+        for m in re.findall(r"<h2\b[^>]*>(.*?)</h2>", body, flags=re.IGNORECASE | re.DOTALL)
+    ]
+    qa_h2_count = sum(
+        1
+        for h in h2_texts
+        if "?" in h or re.match(r"^(how|what|why|when|where|which|can|does|is|are)\b|\bvs\.?\b", h, flags=re.IGNORECASE)
+    )
+    has_html_table = bool(re.search(r"<table\b", body, flags=re.IGNORECASE))
+
+    first_p_match = re.search(r"<p\b[^>]*>(.*?)</p>", body, flags=re.IGNORECASE | re.DOTALL)
+    first_p_words = 0
+    if first_p_match:
+        p_text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", first_p_match.group(1))).strip()
+        first_p_words = len(p_text.split()) if p_text else 0
+
+    has_desktop_qr_bridge = bool(
+        re.search(r"(?:qr[-_]?code|play[-_]?qr|app[-_]?qr|scan\s+(?:to|for|with)[^<]{0,40}(?:install|download|phone|android|ios))", body_lower)
+    )
+    has_interactive_preview = bool(re.search(r"<(?:input|select|form)\b", body, flags=re.IGNORECASE))
+    has_web_analytics = bool(
+        re.search(r"(?:googletagmanager\.com/gtag|gtag\(|plausible\.io|posthog|firebase/analytics)", body_lower)
+    )
+    combined_store_links = list(homepage.get("store_links") or []) + list(rendered.get("rendered_store_links") or [])
+
+    return {
+        "has_store_cta": len(combined_store_links) > 0,
+        "has_desktop_qr_bridge": has_desktop_qr_bridge,
+        "has_interactive_preview_or_form": has_interactive_preview,
+        "has_web_analytics_tag": has_web_analytics,
+        "h2_count": len(h2_texts),
+        "qa_h2_count": qa_h2_count,
+        "has_html_table": has_html_table,
+        "first_paragraph_words": first_p_words,
+    }
+
+
 def build_auto_flags(
     base_url: str,
     homepage: dict[str, Any],
@@ -709,6 +756,9 @@ def build_auto_flags(
     bot_checks: list[dict[str, Any]],
     rules: PlatformRules,
     expected_android_id: str = "",
+    expected_ios_id: str = "",
+    app_ads: dict[str, Any] | None = None,
+    landing_cro_geo: dict[str, Any] | None = None,
 ) -> list[dict[str, str]]:
     flags: list[dict[str, str]] = []
 
@@ -919,6 +969,35 @@ def build_auto_flags(
                 "closure_command": f"curl -s {base_url}/.well-known/assetlinks.json",
             })
 
+    if app_ads and app_ads.get("ok") and app_ads.get("status_code") == 200:
+        if app_ads.get("is_html_shell") or app_ads.get("valid_ad_entries", 0) == 0:
+            flags.append({
+                "severity": "P1",
+                "code": "APP_ADS_TXT_INVALID",
+                "detail": "/app-ads.txt returned HTTP 200 but is an HTML shell or lacks valid DIRECT/RESELLER lines.",
+                "closure_command": f"curl -s {base_url}/app-ads.txt",
+            })
+
+    if landing_cro_geo:
+        if (expected_android_id or expected_ios_id) and landing_cro_geo.get("has_store_cta") and not landing_cro_geo.get("has_desktop_qr_bridge"):
+            flags.append({
+                "severity": "P2",
+                "code": "MISSING_DESKTOP_QR_BRIDGE",
+                "detail": "Landing page has mobile store CTAs but no desktop-to-mobile QR bridge (improves desktop social/search install conversion).",
+                "closure_command": f"curl -s {base_url}/ | grep -iE 'qr|scan'",
+            })
+        if (
+            homepage.get("raw_visible_word_count", 0) >= 200
+            and landing_cro_geo.get("qa_h2_count", 0) == 0
+            and not landing_cro_geo.get("has_html_table")
+        ):
+            flags.append({
+                "severity": "P2",
+                "code": "NO_STRUCTURED_QA_OR_TABLE",
+                "detail": "SSR landing page has >=200 words but 0 Q&A H2 headings and 0 HTML <table> blocks (add Q&A/table for GEO/AI citations).",
+                "closure_command": f"curl -s {base_url}/ | grep -iE '<h2|<table'",
+            })
+
     return flags
 
 
@@ -973,6 +1052,14 @@ def collect_web_evidence(
             res["loc_count"] = len(locs)
             res["locs_sample"] = locs[:max_crawl]
             res["preview"] = r["body"][:800]
+        elif path == "/app-ads.txt" and r["status_code"] == 200 and not html_shell:
+            ad_lines = [
+                ln.strip()
+                for ln in r["body"].splitlines()
+                if ln.strip() and not ln.strip().startswith("#")
+                and re.match(r"^[^,\s]+,\s*[^,\s]+,\s*(?:DIRECT|RESELLER)(?:,\s*[^,\s]+)?$", ln.strip(), flags=re.IGNORECASE)
+            ]
+            res["valid_ad_entries"] = len(ad_lines)
         return res
 
     robots = probe("/robots.txt")
@@ -997,11 +1084,13 @@ def collect_web_evidence(
         return output, 3
 
     llms = probe("/llms.txt")
+    app_ads = probe("/app-ads.txt")
     aasa = probe("/.well-known/apple-app-site-association", expect_json=True)
     assetlinks = probe("/.well-known/assetlinks.json", expect_json=True)
     soft404 = probe("/non-existent-soft404-probe-948271")
 
     rendered = capture_rendered_dom(base + "/", android_id, ios_id) if run_render else {"status": "NOT_ASSESSED", "reason": "Disabled via --no-render"}
+    landing_cro_geo = inspect_landing_cro_and_geo(home_raw.get("body") or "", homepage, rendered)
     bot_checks = run_bot_access_checks(base, homepage["status_code"], rules) if run_bot_checks else []
 
     sitemap_locs = sitemap.get("locs_sample") or homepage.get("internal_links_sample") or []
@@ -1013,7 +1102,21 @@ def collect_web_evidence(
     }
 
     flags = build_auto_flags(
-        base, homepage, rendered, robots, sitemap, llms, aasa, assetlinks, soft404, bot_checks, rules, expected_android_id=android_id
+        base,
+        homepage,
+        rendered,
+        robots,
+        sitemap,
+        llms,
+        aasa,
+        assetlinks,
+        soft404,
+        bot_checks,
+        rules,
+        expected_android_id=android_id,
+        expected_ios_id=ios_id,
+        app_ads=app_ads,
+        landing_cro_geo=landing_cro_geo,
     ) + crawl_flags
 
     output = {
@@ -1024,11 +1127,13 @@ def collect_web_evidence(
         "target_url": base,
         "homepage": homepage,
         "rendered_dom": rendered,
+        "landing_cro_geo": landing_cro_geo,
         "entity_facts": extract_entity_facts(homepage, home_raw.get("body") or ""),
         "endpoints": {
             "robots_txt": robots,
             "sitemap_xml": sitemap,
             "llms_txt": llms,
+            "app_ads_txt": app_ads,
             "apple_app_site_association": aasa,
             "android_assetlinks": assetlinks,
             "soft_404_probe": soft404,

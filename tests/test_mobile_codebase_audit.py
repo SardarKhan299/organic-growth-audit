@@ -136,8 +136,91 @@ class TestMobileCodebaseAuditAndAsoV21(unittest.TestCase):
             "English Meaning",
             "Cultural & Municipal Trademark Check",
             "Claims-to-Confirm Verification Table",
+            "Multi-City Expansion Sync Checklist",
         ]:
             self.assertIn(required_phrase, templates_md)
+
+    def test_native_android_admob_ump_and_payment_funnel_checks(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            (repo / "app" / "src" / "main" / "java" / "com" / "example").mkdir(parents=True)
+            (repo / "app" / "src" / "main" / "AndroidManifest.xml").write_text(
+                "<manifest><application></application></manifest>",
+                encoding="utf-8",
+            )
+            (repo / "app" / "build.gradle.kts").write_text(
+                "android { buildTypes { release { isMinifyEnabled = true; isShrinkResources = true } } }\n",
+                encoding="utf-8",
+            )
+            (repo / "app" / "src" / "main" / "java" / "com" / "example" / "Ads.kt").write_text(
+                "import com.google.android.gms.ads.AdView\n"
+                "import com.google.android.gms.ads.nativead.NativeAdView\n"
+                "const val PROD_ID = \"ca-app-pub-1234567890123456/1234567890\"\n"
+                "fun analytics() { FirebaseAnalytics.getInstance(ctx); val e = \"paywall_viewed\" }\n",
+                encoding="utf-8",
+            )
+
+            result = auditor.audit_mobile_repo(repo)
+            codes = {f["code"] for f in result["auto_flags"]}
+            self.assertIn("ADMOB_HARDCODED_PROD_ID", codes)
+            self.assertIn("ADMOB_BANNER_MISSING_PAUSE_RESUME", codes)
+            self.assertIn("ADMOB_NATIVE_MISSING_ADCHOICES_OR_DESTROY", codes)
+            self.assertIn("UMP_CONSENT_ANALYTICS_DEFAULT_ON", codes)
+            self.assertIn("PAYMENT_FUNNEL_EVENTS_INCOMPLETE", codes)
+
+    def test_web_cro_geo_and_app_ads_txt_checks(self) -> None:
+        import collect_web as web
+
+        rules = load_rules()
+        raw_html = (
+            "<html><head><title>Offline App</title>"
+            "<meta name='description' content='Direct answer lead paragraph.'/>"
+            "<link rel='canonical' href='https://example.com/'/>"
+            "<meta property='og:title' content='Offline App'/>"
+            "<script type='application/ld+json'>{\"@type\":\"Organization\"}</script></head>"
+            "<body><h1>Offline App</h1><p>Direct answer lead paragraph.</p>"
+            "<a href='/features'>Features</a>"
+            "<a href='https://play.google.com/store/apps/details?id=com.example.app'>Get App</a>"
+            + (" word" * 220)
+            + "</body></html>"
+        )
+        homepage = web.inspect_html_body(
+            {
+                "ok": True,
+                "status_code": 200,
+                "requested_url": "https://example.com/",
+                "final_url": "https://example.com/",
+                "redirect_hops": 0,
+                "content_type": "text/html",
+                "headers": {"cache-control": "public"},
+                "body": raw_html,
+                "byte_length": len(raw_html),
+                "error": None,
+            },
+            expected_android_id="com.example.app",
+            expected_ios_id="",
+        )
+        cro_geo = web.inspect_landing_cro_and_geo(raw_html, homepage, {})
+        flags = web.build_auto_flags(
+            "https://example.com",
+            homepage,
+            {},
+            {"ok": True, "is_html_shell": False, "status_code": 200},
+            {"ok": True, "is_html_shell": False, "status_code": 200},
+            {"ok": True, "is_html_shell": False, "status_code": 200},
+            {"ok": False},
+            {"ok": False},
+            {"ok": True, "status_code": 404},
+            [],
+            rules,
+            expected_android_id="com.example.app",
+            app_ads={"ok": True, "status_code": 200, "is_html_shell": False, "valid_ad_entries": 0},
+            landing_cro_geo=cro_geo,
+        )
+        codes = {f["code"] for f in flags}
+        self.assertIn("APP_ADS_TXT_INVALID", codes)
+        self.assertIn("MISSING_DESKTOP_QR_BRIDGE", codes)
+        self.assertIn("NO_STRUCTURED_QA_OR_TABLE", codes)
 
 
 if __name__ == "__main__":

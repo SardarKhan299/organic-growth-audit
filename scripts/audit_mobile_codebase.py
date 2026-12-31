@@ -181,9 +181,19 @@ def _scan_android(repo: Path) -> dict[str, Any]:
         manifest = repo / "app" / "src" / "main" / "AndroidManifest.xml"
     manifest_text = _read_text(manifest)
 
-    gradle_kts = repo / "android" / "app" / "build.gradle.kts"
-    gradle_groovy = repo / "android" / "app" / "build.gradle"
-    gradle_path = gradle_kts if gradle_kts.is_file() else gradle_groovy
+    gradle_path = next(
+        (
+            p
+            for p in (
+                repo / "android" / "app" / "build.gradle.kts",
+                repo / "android" / "app" / "build.gradle",
+                repo / "app" / "build.gradle.kts",
+                repo / "app" / "build.gradle",
+            )
+            if p.is_file()
+        ),
+        repo / "android" / "app" / "build.gradle.kts",
+    )
     gradle_text = _read_text(gradle_path)
 
     has_auto_verify = 'android:autoVerify="true"' in manifest_text
@@ -206,6 +216,20 @@ def _scan_android(repo: Path) -> dict[str, Any]:
 
     has_r8_minify = bool(re.search(r"\b(?:isMinifyEnabled|minifyEnabled)\s*=?\s*true\b", gradle_text))
     has_shrink_resources = bool(re.search(r"\b(?:isShrinkResources|shrinkResources)\s*=?\s*true\b", gradle_text))
+    ump_analytics_default_off = bool(
+        re.search(
+            r'firebase_analytics_collection_enabled[^>]*android:value="false"',
+            manifest_text,
+            flags=re.DOTALL,
+        )
+    )
+    ump_crashlytics_default_off = bool(
+        re.search(
+            r'firebase_crashlytics_collection_enabled[^>]*android:value="false"',
+            manifest_text,
+            flags=re.DOTALL,
+        )
+    )
 
     return {
         "manifest_present": manifest.is_file(),
@@ -217,27 +241,94 @@ def _scan_android(repo: Path) -> dict[str, Any]:
         "gradle_present": gradle_path.is_file(),
         "release_r8_minify_enabled": has_r8_minify,
         "release_shrink_resources_enabled": has_shrink_resources,
+        "ump_analytics_default_off": ump_analytics_default_off,
+        "ump_crashlytics_default_off": ump_crashlytics_default_off,
     }
 
 
+CORE_PAYMENT_FUNNEL_EVENTS = (
+    "paywall_viewed",
+    "payment_offerings_fetched",
+    "payment_offerings_failed",
+    "payment_initiated",
+    "payment_subscribed",
+    "payment_cancelled",
+    "payment_failed",
+)
+
+HARDCODED_PROD_ADMOB_RE = re.compile(r"ca-app-pub-(?!3940256099942544)\d{16}/\d{10}")
+
+
 def _scan_lib_signals(repo: Path) -> dict[str, Any]:
-    lib_dir = repo / "lib"
+    source_files: list[Path] = []
+    for root_dir, pattern in (
+        (repo / "lib", "*.dart"),
+        (repo / "app" / "src" / "main", "*.kt"),
+        (repo / "app" / "src" / "main", "*.java"),
+    ):
+        if root_dir.is_dir():
+            source_files.extend(root_dir.rglob(pattern))
+
     analytics_calls = 0
     in_app_review_calls = 0
     iap_product_ids: set[str] = set()
+    payment_events_found: set[str] = set()
+    has_onboarding_completion_event = False
+    has_pii_sanitizer = False
 
-    if lib_dir.is_dir():
-        for p in lib_dir.rglob("*.dart"):
-            text = _read_text(p)
-            analytics_calls += len(re.findall(r"\bFirebaseAnalytics\b", text))
-            in_app_review_calls += len(re.findall(r"\bInAppReview\b", text))
-            for m in re.finditer(r"storeProductId\s*:\s*['\"]([a-zA-Z0-9_.-]+)['\"]", text):
-                iap_product_ids.add(m.group(1))
+    uses_admob = False
+    hardcoded_admob_files: set[str] = set()
+    uses_admob_banner = False
+    has_banner_pause_resume = False
+    uses_admob_native = False
+    has_native_adchoices = False
+    has_native_destroy = False
+
+    for p in source_files:
+        text = _read_text(p)
+        analytics_calls += len(re.findall(r"\bFirebaseAnalytics\b", text))
+        in_app_review_calls += len(re.findall(r"\b(?:InAppReview|ReviewManagerFactory|SKStoreReviewController)\b", text))
+        for m in re.finditer(r"storeProductId\s*:\s*['\"]([a-zA-Z0-9_.-]+)['\"]", text):
+            iap_product_ids.add(m.group(1))
+
+        for ev in CORE_PAYMENT_FUNNEL_EVENTS:
+            if ev in text:
+                payment_events_found.add(ev)
+        if "onboarding_completed" in text or "onboarding_step_completed" in text:
+            has_onboarding_completion_event = True
+        if "PII_BLOCKED_PARAM_KEYS" in text or "sanitizeBundle" in text:
+            has_pii_sanitizer = True
+
+        if "com.google.android.gms.ads" in text or "google_mobile_ads" in text:
+            uses_admob = True
+        if HARDCODED_PROD_ADMOB_RE.search(text):
+            hardcoded_admob_files.add(p.name)
+        if re.search(r"\bAdView\b", text):
+            uses_admob_banner = True
+            if ".pause()" in text and ".resume()" in text:
+                has_banner_pause_resume = True
+        if re.search(r"\bNativeAdView\b", text):
+            uses_admob_native = True
+            if "AdChoicesView" in text:
+                has_native_adchoices = True
+            if ".destroy()" in text:
+                has_native_destroy = True
 
     return {
         "lib_firebase_analytics_call_count": analytics_calls,
         "lib_in_app_review_call_count": in_app_review_calls,
         "detected_iap_product_ids": sorted(iap_product_ids),
+        "payment_funnel_events_found": sorted(payment_events_found),
+        "payment_funnel_missing": sorted(set(CORE_PAYMENT_FUNNEL_EVENTS) - payment_events_found),
+        "has_onboarding_completion_event": has_onboarding_completion_event,
+        "has_pii_sanitizer": has_pii_sanitizer,
+        "uses_admob": uses_admob,
+        "hardcoded_prod_admob_files": sorted(hardcoded_admob_files),
+        "uses_admob_banner": uses_admob_banner,
+        "has_banner_pause_resume": has_banner_pause_resume,
+        "uses_admob_native": uses_admob_native,
+        "has_native_adchoices": has_native_adchoices,
+        "has_native_destroy": has_native_destroy,
     }
 
 
@@ -320,6 +411,41 @@ def audit_mobile_repo(repo_path: Path) -> dict[str, Any]:
             "severity": "P2",
             "code": "FASTLANE_METADATA_ABSENT",
             "detail": "fastlane/metadata/ directory not found; version-controlling store metadata improves multi-locale ASO velocity.",
+        })
+
+    if lib_signals["hardcoded_prod_admob_files"]:
+        flags.append({
+            "severity": "P0",
+            "code": "ADMOB_HARDCODED_PROD_ID",
+            "detail": f"Production AdMob unit IDs hardcoded in source ({lib_signals['hardcoded_prod_admob_files']}); move to BuildConfig/secrets.",
+        })
+
+    if lib_signals["uses_admob_banner"] and not lib_signals["has_banner_pause_resume"]:
+        flags.append({
+            "severity": "P1",
+            "code": "ADMOB_BANNER_MISSING_PAUSE_RESUME",
+            "detail": "AdMob AdView detected without lifecycle pause()/resume() calls (prevents background impression IVT).",
+        })
+
+    if lib_signals["uses_admob_native"] and (not lib_signals["has_native_adchoices"] or not lib_signals["has_native_destroy"]):
+        flags.append({
+            "severity": "P1",
+            "code": "ADMOB_NATIVE_MISSING_ADCHOICES_OR_DESTROY",
+            "detail": "NativeAdView detected without AdChoicesView attribution and/or destroy() teardown.",
+        })
+
+    if lib_signals["lib_firebase_analytics_call_count"] > 0 and lib_signals["payment_funnel_events_found"] and lib_signals["payment_funnel_missing"]:
+        flags.append({
+            "severity": "P2",
+            "code": "PAYMENT_FUNNEL_EVENTS_INCOMPLETE",
+            "detail": f"Partial payment journey analytics; missing core events: {lib_signals['payment_funnel_missing']}.",
+        })
+
+    if lib_signals["uses_admob"] and android["manifest_present"] and not android["ump_analytics_default_off"]:
+        flags.append({
+            "severity": "P1",
+            "code": "UMP_CONSENT_ANALYTICS_DEFAULT_ON",
+            "detail": "AdMob app does not set firebase_analytics_collection_enabled=false by default in AndroidManifest.xml for UMP Consent Mode v2.",
         })
 
     return {

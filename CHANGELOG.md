@@ -2,6 +2,21 @@
 
 All notable changes to `organic-growth-audit` are documented in this file.
 
+## [2.4.0] — 2026-12-31
+
+Landing Page CRO/GEO & `app-ads.txt` checkpoints, native Android Kotlin/Java codebase auditing (AdMob policy, UMP Consent Mode v2 & payment-journey analytics), and Client Multi-City Revision Sync (`48` passing offline unit tests).
+
+### Added & Changed
+- **Landing Page CRO, GEO & `/app-ads.txt` Checks (`scripts/collect_web.py`):**
+  - Added `/app-ads.txt` endpoint probing (`valid_ad_entries` parsing + `APP_ADS_TXT_INVALID` `P1` flag when `/app-ads.txt` returns an HTML shell or `0` valid `DIRECT`/`RESELLER` lines).
+  - Added `inspect_landing_cro_and_geo()` checking desktop-to-mobile QR bridges (`MISSING_DESKTOP_QR_BRIDGE`), interactive previews/forms, web analytics tags, Q&A H2 headings, HTML `<table>` citation blocks (`NO_STRUCTURED_QA_OR_TABLE`), and opening paragraph word count.
+- **Native Android + AdMob Policy + Payment Funnel Auditing (`scripts/audit_mobile_codebase.py`):**
+  - Extended scanning beyond Flutter `lib/*.dart` to native Android `app/src/main/**/*.{kt,java}` and `app/build.gradle(.kts)`.
+  - Added AdMob monetization & policy guardrails (`ADMOB_HARDCODED_PROD_ID` `P0`, `ADMOB_BANNER_MISSING_PAUSE_RESUME` `P1`, `ADMOB_NATIVE_MISSING_ADCHOICES_OR_DESTROY` `P1`, `UMP_CONSENT_ANALYTICS_DEFAULT_ON` `P1`).
+  - Added core payment-journey analytics coverage tracking (`paywall_viewed` → `payment_offerings_fetched/failed` → `payment_initiated` → `payment_subscribed/cancelled/failed`, `PAYMENT_FUNNEL_EVENTS_INCOMPLETE`) and zero-PII sanitizer detection.
+- **Client Multi-City Expansion Sync Checklist (`references/output_templates.md` §3.2, `SKILL.md`):** Formalized 30-char title/subtitle fit flagging, 100-char Apple keyword swap trade-offs, and single-pass `BRAND_TRUTH.md` + `discrepancies.csv` + PDF synchronization.
+- **Regression Tests (`tests/test_mobile_codebase_audit.py`):** Added unit tests covering native Android AdMob/UMP/payment-funnel detection, web CRO/GEO/`app-ads.txt` checks, and multi-city revision guardrails.
+
 ## [2.3.0] — 2026-12-29
 
 Client ASO Review Pack rigor upgrade (`46` passing offline unit tests) — founder decisions upfront, keyword brand-collision filtering, zero-cost on-device autocomplete swap table, English meaning glosses with cultural/municipal checks, and Claims-to-Confirm verification.
